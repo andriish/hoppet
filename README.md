@@ -97,6 +97,8 @@ Key `<extra flags>` include:
   * `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`, to see the exact compilation commands as a json file
 - flags pointing to the dependencies, `-DLHAPDF_DIR=/where/the/LHAPDF/is`,
 - `-DHOPPET_BUILD_EXACT_COEF=ON`:    Compile-in exact coefficient functions.
+- `-DHOPPET_USE_CUSTOM_MATHFUNCTIONS=ON`: Use [faster implementations](docs/custom-mathfunctions.md) of `log(log())` and `exp(exp())` in PDF tables (default is `OFF`).
+- `-DHOPPET_BUILD_LHAGRID=OFF`:      Leave out the [hoppet_lhagrid](lhagrid/README.md) library, which reads PDF sets (LHAPDF grids) (default is `ON`).
 
 # Example programs
 
@@ -116,6 +118,7 @@ Other features illustrated in the examples include
 - QCD+QED evolution ([Fortran90](examples/f90/tabulation_example_qed_streamlined.f90), [C++](examples/cpp/tabulation_example_qed.cc), [Python](examples/python/tabulation_example_qed.py))
 - massless structure functions ([Fortran90](examples/f90/structure_functions_example.f90), [C++](examples/cpp/structure_functions_example.cc), [Python](examples/python/structure_function_example.py))
 - comparisons with LHAPDF ([Fortran](examples/f77/compare_lhapdf_hoppet.f), [Fortran90](examples/f90/with-lhapdf/lhapdf_to_hoppet.f90), [C++](examples/cpp/with-lhapdf/lhapdf_to_hoppet.cc), [Python](examples/python/lhapdf_to_hoppet.py))
+- reading PDF sets with HOPPET alone ([C++](examples/cpp/lhagrid_to_hoppet.cc), see also [lhagrid](lhagrid/README.md))
 
 
 ## Full interface  
