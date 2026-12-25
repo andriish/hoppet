@@ -111,8 +111,12 @@ module pdf_tabulate
   !! used in various contexts for deciding when an interval is
   !! sufficiently small that it can be ignored...
   real(dp), parameter :: min_dlnlnQ_singleQ = 1e-10_dp
-  !! Q may exceed the end of a table by this much in lnlnQ, because of rounding
+#ifdef HOPPET_USE_CUSTOM_MATHFUNCTIONS
+  !! loglog is not strictly monotonic: rounding can give a Q just below the
+  !! table's Qmax a slightly larger lnlnQ than Qmax itself (by up to about
+  !! 4e-16). Such a Q is valid and must not be refused as too large.
   real(dp), parameter :: lnlnQ_rounding = 1e-14_dp
+#endif
   integer, public :: def_lnlnQ_order = 4
   !! the max_lnlnQ_order is used in certain hard-coded array sizes
   !! so that they can be created on the stack rather than the heap,
@@ -1309,10 +1313,12 @@ contains
     lnlnQ = lnln(tab,Q)
     if (lnlnQ < tab%lnlnQ_min) then
       lnlnQ = tab%lnlnQ_min
+#ifdef HOPPET_USE_CUSTOM_MATHFUNCTIONS
+    else if (lnlnQ > tab%lnlnQ_max .and. lnlnQ <= tab%lnlnQ_max + lnlnQ_rounding) then
+      lnlnQ = tab%lnlnQ_max    ! Q <= Qmax, see lnlnQ_rounding
+#endif
     else if (lnlnQ > tab%lnlnQ_max) then
-      if (lnlnQ > tab%lnlnQ_max + lnlnQ_rounding) &
-           call wae_error("EvalPdfTable_yQf_order2","Q was too large",dbleval=Q)
-      lnlnQ = tab%lnlnQ_max
+      call wae_error("EvalPdfTable_yQf_order2","Q was too large",dbleval=Q)
     endif
     if (.not. tab%nf_info_associated) call wae_error("EvalPdfTable_yQf_order2",&
          &"tab%nf_info_associated was not set")

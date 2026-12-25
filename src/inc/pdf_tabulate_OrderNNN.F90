@@ -82,10 +82,12 @@ subroutine EvalPdfTable_get_weights_orderNNNN(tab,y,Q,y_wgts, lnlnQ_wgts, iylo, 
       lnlnQ_wgts(0) = one
     endif
     return
+#ifdef HOPPET_USE_CUSTOM_MATHFUNCTIONS
+  else if (lnlnQ > tab%lnlnQ_max .and. lnlnQ <= tab%lnlnQ_max + lnlnQ_rounding) then
+    lnlnQ = tab%lnlnQ_max    ! Q <= Qmax, see lnlnQ_rounding
+#endif
   else if (lnlnQ > tab%lnlnQ_max) then
-    if (lnlnQ > tab%lnlnQ_max + lnlnQ_rounding) &
-         call wae_error("EvalPdfTable_yQ_orderNNNN","Q was too large",dbleval=Q)
-    lnlnQ = tab%lnlnQ_max
+    call wae_error("EvalPdfTable_yQ_orderNNNN","Q was too large",dbleval=Q)
   endif
 
   if (.not. tab%nf_info_associated) then
