@@ -19,9 +19,16 @@ The standard way needs two logarithms, the second waiting for the first. Here th
 | Table size | 28 kB | 32 kB |
 
 - Outside these ranges the standard functions are used.
-- The coefficients are computed when the first PDF table is allocated, which takes about 0.1 ms. They come from the Taylor series, reduced in degree with Chebyshev polynomials.
+- The coefficients are computed when the first PDF table is allocated, which takes about 0.1 ms.
 - Results differ from the standard library in the last digits.
 - The coefficients are shared by all threads and only read after they have been computed. Allocate the first PDF table in one thread, before others start.
+
+The approaches used, all in `src/custom_mathfunctions.f90`:
+
+- **Table lookup by leading bits.** For `loglog`, the exponent and the first 4 bits of the mantissa are the number of the interval. For `expexp`, adding a large constant rounds `x` to the nearest multiple of 1/128 and leaves its number in the last bits.
+- **Taylor series.** The series of the inner function around the centre of the interval is known. That of the outer one follows from it term by term, using `b' = a'/a` for `b = log(a)` and `b' = a'*b` for `b = exp(a)`. Terms up to degree 11 are kept.
+- **Chebyshev economisation.** Subtracting multiples of Chebyshev polynomials lowers the degree from 11 to 7 and spreads the error evenly over the interval.
+- **Estrin's scheme.** The polynomial is evaluated in pairs of terms, so that the processor can compute independent parts at the same time.
 
 Time per call on a Core Ultra 7 255H with gfortran 16, `-O3`:
 
@@ -46,14 +53,3 @@ x = expexp(y)                    ! exp(exp(y))
 ```
 
 From C and C++ the names are `hoppet_init_custom_mathfunctions`, `hoppet_loglog` and `hoppet_expexp`. They are not declared in `hoppet.h`; see `unit-tests/check-loglog-expexp.cc` for the declarations.
-
-## Earlier version and references
-
-An earlier version, the C++ file `src/math/loglogapprox.cc`, has been removed. It used the approximations of https://github.com/andriish/Approximations (branch `october`), which are ratios of polynomials fitted for the smallest maximum error. The present functions do not use them. That repository started as the work of Matthias Jung and refers to:
-
-- S. K. Khattri, *New close form approximations of ln(1 + x)*, The Teaching of Mathematics XII (2009) 1, 7-14, http://elib.mi.sanu.ac.rs/files/journals/tm/22/tm1212.pdf. The starting point: approximating logarithms by a ratio of two polynomials.
-- https://apps.dtic.mil/dtic/tr/fulltext/u2/a080454.pdf. Curve fitting for the smallest maximum error as a linear program.
-- lp_solve, http://lpsolve.sourceforge.net/5.5/. Used for the coefficients of orders 1 to 3.
-- Ceres Solver, http://ceres-solver.org. Starting points for higher orders, refined with differential evolution.
-- lmfit, https://jugit.fz-juelich.de/mlz/lmfit, and LAPACKE, https://www.netlib.org/lapack/lapacke.html. Mentioned for least-squares fits.
-- `frexp`, https://en.cppreference.com/w/cpp/numeric/math/frexp. Splits a number into mantissa and exponent.
