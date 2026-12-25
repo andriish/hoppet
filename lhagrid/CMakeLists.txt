@@ -21,7 +21,7 @@ foreach(lib hoppet_lhagrid hoppet_lhagrid_static)
 endforeach()
 
 install(TARGETS hoppet_lhagrid hoppet_lhagrid_static EXPORT hoppetTargets DESTINATION ${CMAKE_INSTALL_LIBDIR})
-install(FILES hoppet_lhagrid.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES hoppet_lhagrid.h hoppet_lhagrid.hh hoppet_lhagrid_table.hh DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 
 if (HOPPET_ENABLE_TESTING)
   # keep the .mod files of the tests out of the installed directory
@@ -38,8 +38,12 @@ if (HOPPET_ENABLE_TESTING)
   add_executable(test_lhagrid_c tests/test_lhagrid_c.c)
   target_link_libraries(test_lhagrid_c hoppet_lhagrid)
   add_test(NAME lhagrid_c COMMAND test_lhagrid_c)
+
+  add_executable(test_lhagrid_cc tests/test_lhagrid_cc.cc)
+  target_link_libraries(test_lhagrid_cc hoppet_lhagrid)
+  add_test(NAME lhagrid_cc COMMAND test_lhagrid_cc)
   set_tests_properties(lhagrid   PROPERTIES FIXTURES_SETUP lhagrid_sets)
-  set_tests_properties(lhagrid_c PROPERTIES FIXTURES_REQUIRED lhagrid_sets
+  set_tests_properties(lhagrid_c lhagrid_cc PROPERTIES FIXTURES_REQUIRED lhagrid_sets
     ENVIRONMENT "LHAPDF_DATA_PATH=lhagrid_test_sets")
 
   # comparisons with LHAPDF itself, where it is available

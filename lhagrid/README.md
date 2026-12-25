@@ -106,6 +106,20 @@ LHAPDF's own default is its installation directory. If that is somewhere else, s
 
 `hoppet_lhagrid.h` declares plain C functions for use from C and C++.
 
+## C++ interface
+
+`hoppet_lhagrid.hh` has a class whose member functions have the names and conventions of `LHAPDF::PDF`. It is header only.
+
+```cpp
+#include "hoppet_lhagrid.hh"
+hoppet::lhagrid::PDF pdf("PDF4LHC21_40", 0);       // std::runtime_error if this fails
+double g = pdf.xfxQ2(21, x, Q*Q);
+double as = pdf.alphasQ(Q), mb = pdf.quarkMass(5);
+std::string ref = pdf.entry("Reference");          // any metadata
+```
+
+`hoppet_lhagrid_table.hh` also needs the hoppet library. `hoppet::lhagrid::TablePDF` reads a member, tabulates it with hoppet and evaluates that table, which is faster. There is one such table per program. `fill_table(pdf)` only fills it. See `examples/cpp/lhagrid_to_hoppet.cc`.
+
 ## What is supported
 
 - Format `lhagrid1` with any number of Q subgrids, all with the same x knots and flavours
@@ -120,7 +134,7 @@ A set that needs anything else fails to load with a message.
 | Program | Needs LHAPDF | Purpose |
 |---|---|---|
 | `test_lhagrid` | no | Synthetic sets with known values, broken files, metadata, environment variables, threads |
-| `test_lhagrid_c` | no | The C interface |
+| `test_lhagrid_c`, `test_lhagrid_cc` | no | The C and C++ interfaces |
 | `compare_lhapdf [-a] [SET...]` | yes | PDFs, alpha_s, metadata and search path against LHAPDF; `-a` tests all members |
 | `compare_hoppet_only READER [SET...]` | yes | Sets read by `read_hoppet_only`, a program without LHAPDF, against LHAPDF: grid values, alpha_s and filled hoppet tables |
 | `bench_lhagrid [SET] [MEMBERS]` | yes | Loading, evaluation and filling a hoppet table, with and without LHAPDF |

@@ -499,6 +499,9 @@ if (HOPPET_BUILD_EXAMPLES)
 
   # and finally the C++ examples
   set( cppprograms structure_functions_example tabulation_example_qed tabulation_example)
+  if (HOPPET_BUILD_LHAGRID)
+    list(APPEND cppprograms lhagrid_to_hoppet)
+  endif()
   foreach ( p ${cppprograms})
     add_executable( ${p}_cpp examples/cpp/${p}.cc)
     target_include_directories(${p}_cpp PUBLIC ${PROJECT_SOURCE_DIR}/src)
@@ -509,23 +512,28 @@ if (HOPPET_BUILD_EXAMPLES)
       POSITION_INDEPENDENT_CODE TRUE
      )
   endforeach()
+  if (HOPPET_BUILD_LHAGRID)
+    # reads PDF sets in the LHAPDF format, but does not need LHAPDF
+    target_link_libraries(lhagrid_to_hoppet_cpp PUBLIC hoppet::hoppet_lhagrid_static)
+  endif()
   if (LHAPDF_FOUND)
-    set(cppprograms_lhapdf lhapdf_to_hoppet lhapdf_pdf_performance)
-    # Fortran sources providing direct (LHAPDF-independent) reading of LHAPDF
-    # grid files; only needed by the with-lhapdf C++ examples.
-    set(lhapdf_grid_reader_sources
-      examples/cpp/with-lhapdf/pdf_c_interface.f90)
+    set(cppprograms_lhapdf lhapdf_to_hoppet)
+    if (HOPPET_BUILD_LHAGRID)
+      list(APPEND cppprograms_lhapdf lhapdf_pdf_performance)
+    endif()
     foreach ( p ${cppprograms_lhapdf})
-      add_executable( ${p}_cpp examples/cpp/with-lhapdf/${p}.cc ${lhapdf_grid_reader_sources})
+      add_executable( ${p}_cpp examples/cpp/with-lhapdf/${p}.cc)
       target_include_directories(${p}_cpp PUBLIC ${PROJECT_SOURCE_DIR}/src)
       target_link_libraries(${p}_cpp PUBLIC hoppet::hoppet_static PUBLIC LHAPDF::LHAPDF)
       set_target_properties(${p}_cpp PROPERTIES  OUTPUT_NAME ${p}
                             RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/examples/cpp/
-                            Fortran_MODULE_DIRECTORY ${PROJECT_BINARY_DIR}/examples/cpp/modules/${p}_modules
+                            Fortran_MODULE_DIRECTORY ${PROJECT_BINARY_DIR}/examples/cpp/
                             POSITION_INDEPENDENT_CODE TRUE
-                            LINKER_LANGUAGE CXX
       )
     endforeach()
+    if (HOPPET_BUILD_LHAGRID)
+      target_link_libraries(lhapdf_pdf_performance_cpp PUBLIC hoppet::hoppet_lhagrid_static)
+    endif()
   endif()  
 
   if (HOPPET_ENABLE_TESTING)

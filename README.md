@@ -118,6 +118,7 @@ Other features illustrated in the examples include
 - QCD+QED evolution ([Fortran90](examples/f90/tabulation_example_qed_streamlined.f90), [C++](examples/cpp/tabulation_example_qed.cc), [Python](examples/python/tabulation_example_qed.py))
 - massless structure functions ([Fortran90](examples/f90/structure_functions_example.f90), [C++](examples/cpp/structure_functions_example.cc), [Python](examples/python/structure_function_example.py))
 - comparisons with LHAPDF ([Fortran](examples/f77/compare_lhapdf_hoppet.f), [Fortran90](examples/f90/with-lhapdf/lhapdf_to_hoppet.f90), [C++](examples/cpp/with-lhapdf/lhapdf_to_hoppet.cc), [Python](examples/python/lhapdf_to_hoppet.py))
+- PDF sets in the LHAPDF format without the LHAPDF library ([C++](examples/cpp/lhagrid_to_hoppet.cc), see also [lhagrid](lhagrid/README.md))
 
 
 ## Full interface  
