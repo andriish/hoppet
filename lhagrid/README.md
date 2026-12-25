@@ -1,6 +1,6 @@
 # hoppet_lhagrid
 
-Reads LHAPDF6 PDF sets (`.info`, `.dat` and `lhapdf.conf`) without LHAPDF. It is a separate library that depends on neither LHAPDF nor the main hoppet library. The CMake option `HOPPET_BUILD_LHAGRID` (default `ON`) controls it, and the targets are `hoppet::hoppet_lhagrid` (shared) and `hoppet::hoppet_lhagrid_static`.
+Reads and evaluates PDF sets in the LHAPDF6 grid format (`.info`, `.dat` and `lhapdf.conf`). It is a separate library that needs no other library, not even the main hoppet library. The CMake option `HOPPET_BUILD_LHAGRID` (default `ON`) controls it, and the targets are `hoppet::hoppet_lhagrid` (shared) and `hoppet::hoppet_lhagrid_static`.
 
 ```fortran
 use hoppet_lhagrid
@@ -91,16 +91,16 @@ print *, info%qmin, info%qmax, info%quark_mass(4:6), info%alphas_mz
 print *, info%get_string('AnyOtherKey', 'default')
 ```
 
-The components are listed with the type in `hoppet_lhagrid.f90`. As in LHAPDF, a value is taken from the member's header, then from the set's `.info` file, then from `lhapdf.conf`.
+The components are listed with the type in `hoppet_lhagrid.f90`. A value is taken from the member's header, then from the set's `.info` file, then from `lhapdf.conf`.
 
 ## Where sets are looked for
 
-The environment variables are LHAPDF's, with the same rules:
+The rules are those of the LHAPDF library, so both find the same sets:
 
 - `LHAPDF_DATA_PATH` is a list of directories separated by colons. `LHAPATH` is used only if `LHAPDF_DATA_PATH` is not set.
 - The default directories `/usr/share/LHAPDF` and `/usr/local/share/LHAPDF` come last. A list ending in `::` leaves them out.
 
-LHAPDF's own default is its installation directory. If that is somewhere else, set `LHAPDF_DATA_PATH`. `lhagrid_data_path()` returns the list in use.
+If your sets are somewhere else, set `LHAPDF_DATA_PATH`. `lhagrid_data_path()` returns the list in use.
 
 ## C interface
 
@@ -123,7 +123,7 @@ std::string ref = pdf.entry("Reference");          // any metadata
 ## What is supported
 
 - Format `lhagrid1` with any number of Q subgrids, all with the same x knots and flavours
-- Interpolator `logcubic` and extrapolator `continuation`, LHAPDF's defaults
+- Interpolator `logcubic` and extrapolator `continuation`, the usual ones
 - `ForcePositive`
 - alpha_s of type `ipol`. For other types `has_alphas()` is false and the value is NaN.
 
@@ -131,14 +131,14 @@ A set that needs anything else fails to load with a message.
 
 ## Tests and benchmark
 
-| Program | Needs LHAPDF | Purpose |
+| Program | Needs the LHAPDF library | Purpose |
 |---|---|---|
 | `test_lhagrid` | no | Synthetic sets with known values, broken files, metadata, environment variables, threads |
 | `test_lhagrid_c`, `test_lhagrid_cc` | no | The C and C++ interfaces |
-| `compare_lhapdf [-a] [SET...]` | yes | PDFs, alpha_s, metadata and search path against LHAPDF; `-a` tests all members |
-| `compare_hoppet_only READER [SET...]` | yes | Sets read by `read_hoppet_only`, a program without LHAPDF, against LHAPDF: grid values, alpha_s and filled hoppet tables |
-| `bench_lhagrid [SET] [MEMBERS]` | yes | Loading, evaluation and filling a hoppet table, with and without LHAPDF |
+| `compare_lhapdf [-a] [SET...]` | yes | PDFs, alpha_s, metadata and search path compared with the library; `-a` tests all members |
+| `compare_hoppet_only READER [SET...]` | yes | Sets read by `read_hoppet_only`, which does not link the library, compared with it: grid values, alpha_s and filled hoppet tables |
+| `bench_lhagrid [SET] [MEMBERS]` | yes | Loading, evaluation and filling a hoppet table, compared with the library |
 
-All but the benchmark run in `ctest`, the comparisons only if LHAPDF is found.
+All but the benchmark run in `ctest`, the comparisons only if the library is found.
 
 In LHAPDF 6.5.6 the Fortran routine `lhapdf_xfxq2_stdpartons` ignores its member argument and uses the active member. Call `initpdfm(nset, member)` first, as these programs do.
