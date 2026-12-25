@@ -2,6 +2,12 @@
 
 HOPPET tabulates PDFs in `lnlnQ = log(log(Q/lambda))`. Each table lookup needs one such conversion, and setting up a table needs the inverse. With `-DHOPPET_USE_CUSTOM_MATHFUNCTIONS=ON` (default `OFF`) both use the functions in `src/custom_mathfunctions.f90` instead of the standard library.
 
+They are written in Fortran and need no C or C++ code and no other library.
+
+## What it gains
+
+Looking up one flavour in a table takes about 20% less time (26 instead of 33 ns). How much a program gains depends on how much of its time it spends in such lookups: Z production in the Sherpa event generator, with parton shower and without PDF variations, became 1% faster.
+
 ## Method
 
 The standard way needs two logarithms, the second waiting for the first. Here the result is computed in one step: the leading bits of `x` select one of many short intervals, and a polynomial of degree 7 around its centre gives the value. There is no division, and FMA instructions are not required.
@@ -15,6 +21,7 @@ The standard way needs two logarithms, the second waiting for the first. Here th
 - Outside these ranges the standard functions are used.
 - The coefficients are computed when the first PDF table is allocated, which takes about 0.1 ms. They come from the Taylor series, reduced in degree with Chebyshev polynomials.
 - Results differ from the standard library in the last digits.
+- The coefficients are shared by all threads and only read after they have been computed. Allocate the first PDF table in one thread, before others start.
 
 Time per call on a Core Ultra 7 255H with gfortran 16, `-O3`:
 
@@ -27,9 +34,22 @@ Time per call on a Core Ultra 7 255H with gfortran 16, `-O3`:
 
 The tests `check-loglog-expexp` (accuracy) and `check-lnlnQ-lookup` (lookups near thresholds and at the ends of a table) run in `ctest` whether or not the option is on.
 
-## References
+## Calling the functions directly
 
-An earlier version used the approximations of https://github.com/andriish/Approximations (branch `october`), which are ratios of polynomials fitted for the smallest maximum error. That repository started as the work of Matthias Jung and refers to:
+The module `custom_mathfunctions` is always compiled, also when the option is off. Call `init_custom_mathfunctions` once before the first use:
+
+```fortran
+use custom_mathfunctions
+call init_custom_mathfunctions()
+y = loglog(x)                    ! log(log(x))
+x = expexp(y)                    ! exp(exp(y))
+```
+
+From C and C++ the names are `hoppet_init_custom_mathfunctions`, `hoppet_loglog` and `hoppet_expexp`. They are not declared in `hoppet.h`; see `unit-tests/check-loglog-expexp.cc` for the declarations.
+
+## Earlier version and references
+
+An earlier version, the C++ file `src/math/loglogapprox.cc`, has been removed. It used the approximations of https://github.com/andriish/Approximations (branch `october`), which are ratios of polynomials fitted for the smallest maximum error. The present functions do not use them. That repository started as the work of Matthias Jung and refers to:
 
 - S. K. Khattri, *New close form approximations of ln(1 + x)*, The Teaching of Mathematics XII (2009) 1, 7-14, http://elib.mi.sanu.ac.rs/files/journals/tm/22/tm1212.pdf. The starting point: approximating logarithms by a ratio of two polynomials.
 - https://apps.dtic.mil/dtic/tr/fulltext/u2/a080454.pdf. Curve fitting for the smallest maximum error as a linear program.
