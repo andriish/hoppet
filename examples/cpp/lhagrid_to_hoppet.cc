@@ -20,8 +20,8 @@ int main(int argc, char* argv[]) {
   const double x = 0.01, Q = 13.0;
   try {
     // reads the set, starts hoppet and fills its table
-    const hoppet::lhagrid::TablePDF pdf(set_name, member);
-    const hoppet::lhagrid::PDF& grid = pdf.grid();
+    const hoppet::TablePDF pdf(set_name, member);
+    const hoppet::PDF& grid = pdf.grid();
     std::printf("%s\n", grid.entry("SetDesc").c_str());
     std::printf("x = %g ... %g, Q = %g ... %g GeV, order of QCD %d\n",
                 grid.xMin(), grid.xMax(), grid.qMin(), grid.qMax(), grid.orderQCD());

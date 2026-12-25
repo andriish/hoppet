@@ -13,12 +13,14 @@ template <class F> static std::string error(F f) {
 }
 
 int main() {
-  using hoppet::lhagrid::PDF;
+  using hoppet::PDF;
   PDF first("Syn", 1);
   const PDF pdf(std::move(first));
   std::vector<double> res;
   pdf.xfxQ2(0.01, 100., res);
   CHECK(res.size() == 13);
+  const std::unique_ptr<PDF> made(hoppet::mkPDF("Syn", 1));
+  CHECK(made->xfxQ2(21, 0.01, 100.) == res[6]);
   CHECK(res[6] == hoppet_lhagrid_eval_pid(pdf.handle(), 21, 0.01, 100.) && res[6] > 0);
   CHECK(res[6] == pdf.xfxQ2(21, 0.01, 100.) && res[8] == pdf.xfxQ(2, 0.01, 10.));
   CHECK(pdf.hasFlavor(22) && !pdf.hasFlavor(5));

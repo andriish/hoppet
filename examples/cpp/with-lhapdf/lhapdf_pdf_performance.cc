@@ -1,70 +1,57 @@
-/// Compare the time per evaluation of LHAPDF and of hoppet's table, filled
-/// with the same set read by hoppet_lhagrid
+/// Compare the time per evaluation of the same PDF with
+///   LHAPDF::PDF       the LHAPDF library
+///   hoppet::PDF       the grid of the set, read by hoppet_lhagrid
+///   hoppet::TablePDF  hoppet's table, filled from that grid
+/// All three are used in the same way.
+///
+/// Usage: lhapdf_pdf_performance [PDFsetName [member]]
 #include "LHAPDF/LHAPDF.h"
 #include "hoppet_lhagrid_table.hh"
 
 #include <chrono>
 #include <cmath>
+#include <cstdlib>
 #include <iostream>
 #include <memory>
 #include <string>
 #include <vector>
 
-using namespace std;
+/// n points from lo to hi, evenly spaced in the logarithm
+static std::vector<double> log_spaced(double lo, double hi, int n) {
+  std::vector<double> points(n);
+  for (int i = 0; i < n; ++i) points[i] = lo * std::pow(hi/lo, i/(n - 1.0));
+  return points;
+}
 
-static void benchmark_pdf_performance(const string& pdfname, int member = 0) {
-  unique_ptr<LHAPDF::PDF> lhapdf_pdf(LHAPDF::mkPDF(pdfname, member));
-  const hoppet::lhagrid::TablePDF hoppet_pdf(pdfname, member);
+volatile double sink;  // results go here, so that the calls are not optimised away
 
-  const int npoints = 800;
-  vector<double> xvals(npoints), qvals(npoints);
-  const double xmin = 1e-5;
-  const double xmax = 0.9;
-  const double qmin = 1.5;
-  const double qmax = 7000.0;
+/// Average time in ns of f(x, Q2) for all combinations of 800 values each
+template <class F> static double time_ns(F f) {
+  const std::vector<double> xs = log_spaced(1e-5, 0.9, 800), qs = log_spaced(1.5, 7000.0, 800);
+  double sum = f(xs[0], qs[0]*qs[0]);              // the first call can be slower
+  const auto start = std::chrono::steady_clock::now();
+  for (double x : xs) for (double q : qs) sum += f(x, q*q);
+  const std::chrono::duration<double, std::nano> time = std::chrono::steady_clock::now() - start;
+  sink = sum;
+  return time.count() / (xs.size()*qs.size());
+}
 
-  for (int i = 0; i < npoints; ++i) {
-    xvals[i] = exp(log(xmin) + i * (log(xmax) - log(xmin)) / (npoints - 1));
-    qvals[i] = exp(log(qmin) + i * (log(qmax) - log(qmin)) / (npoints - 1));
-  }
-
-  vector<double> lhapdf_vec(13, 0.0);
-  vector<double> hoppet_vec(13, 0.0);
-
-  // Warm-up evaluation to initialize caches / reduce first-call overhead.
-  lhapdf_pdf->xfxQ2(xvals.front(), qvals.front() * qvals.front(), lhapdf_vec);
-  hoppet_pdf.xfxQ2(xvals.front(), qvals.front() * qvals.front(), hoppet_vec);
-
-  auto t1 = chrono::high_resolution_clock::now();
-  for (double x : xvals) {
-    for (double q : qvals) {
-      lhapdf_pdf->xfxQ2(x, q * q, lhapdf_vec);
-    }
-  }
-  auto t2 = chrono::high_resolution_clock::now();
-  const double lh_time_ns = chrono::duration<double, nano>(t2 - t1).count() / (npoints * npoints);
-
-  t1 = chrono::high_resolution_clock::now();
-  for (double x : xvals) {
-    for (double q : qvals) {
-      hoppet_pdf.xfxQ2(x, q * q, hoppet_vec);
-    }
-  }
-  t2 = chrono::high_resolution_clock::now();
-  const double hp_time_ns = chrono::duration<double, nano>(t2 - t1).count() / (npoints * npoints);
-
-  cout << "LHAPDF::PDF::xfxQ2: " << lh_time_ns << " ns/eval" << endl;
-  cout << "hoppet::lhagrid::TablePDF::xfxQ2: " << hp_time_ns << " ns/eval" << endl;
-  cout << "Speedup factor (LHAPDF/HOPPET): " << (lh_time_ns / hp_time_ns) << "x" << endl;
+template <class PDF> static void benchmark(const std::string& name, const PDF& pdf) {
+  std::vector<double> res(13);
+  const double all = time_ns([&](double x, double q2) { pdf.xfxQ2(x, q2, res); return res[6]; });
+  const double gluon = time_ns([&](double x, double q2) { return pdf.xfxQ2(21, x, q2); });
+  std::cout << name << ": " << all << " ns for all flavours, " << gluon << " ns for the gluon\n";
 }
 
 int main(int argc, char* argv[]) {
-  string pdfname = "PDF4LHC21_40";
-  if (argc > 1) {
-    pdfname = argv[1];
-  }
+  const std::string set_name = argc > 1 ? argv[1] : "PDF4LHC21_40";
+  const int member = argc > 2 ? std::atoi(argv[2]) : 0;
 
-  cout << "Comparing xfxQ2 performance for LHAPDF::PDF vs hoppet::lhagrid::TablePDF using set: " << pdfname << endl;
-  benchmark_pdf_performance(pdfname, 0);
-  return 0;
+  const std::unique_ptr<LHAPDF::PDF> lhapdf(LHAPDF::mkPDF(set_name, member));
+  const std::unique_ptr<hoppet::PDF> grid(hoppet::mkPDF(set_name, member));
+  const hoppet::TablePDF table(set_name, member);
+
+  benchmark("LHAPDF::PDF     ", *lhapdf);
+  benchmark("hoppet::PDF     ", *grid);
+  benchmark("hoppet::TablePDF", table);
 }

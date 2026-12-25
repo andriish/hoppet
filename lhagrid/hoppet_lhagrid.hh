@@ -2,7 +2,7 @@
 /// Header only, on top of hoppet_lhagrid.h. The member functions have the
 /// names and conventions of LHAPDF::PDF, so little changes in existing code:
 ///
-///   hoppet::lhagrid::PDF pdf("PDF4LHC21_40", 0);
+///   hoppet::PDF pdf("PDF4LHC21_40", 0);
 ///   double g = pdf.xfxQ2(21, x, Q*Q);
 ///
 /// hoppet_lhagrid_table.hh has the same for PDFs tabulated by hoppet, which
@@ -18,7 +18,6 @@
 #include <vector>
 
 namespace hoppet {
-namespace lhagrid {
 
 /// One member of a set, interpolated in its grid as LHAPDF does by default.
 /// It can be moved but not copied. Evaluating it from several threads is safe.
@@ -88,6 +87,8 @@ private:
   std::unique_ptr<void, void (*)(void*)> handle_;
 };
 
-} // namespace lhagrid
+/// Like LHAPDF::mkPDF: the caller owns the result
+inline PDF* mkPDF(const std::string& set_name, int member = 0) { return new PDF(set_name, member); }
+
 } // namespace hoppet
 #endif

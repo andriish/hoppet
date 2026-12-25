@@ -1,7 +1,7 @@
 /// Fill hoppet's table with a PDF set read by hoppet_lhagrid. Header only.
 /// Unlike hoppet_lhagrid.hh this needs the hoppet library.
 ///
-///   hoppet::lhagrid::TablePDF pdf("PDF4LHC21_40", 0);
+///   hoppet::TablePDF pdf("PDF4LHC21_40", 0);
 ///   pdf.xfxQ2(x, Q*Q, res);          // same as hoppetEval(x, Q, res)
 #ifndef HOPPET_LHAGRID_TABLE_HH
 #define HOPPET_LHAGRID_TABLE_HH
@@ -14,7 +14,6 @@
 #include <vector>
 
 namespace hoppet {
-namespace lhagrid {
 
 /// Start hoppet for the x and Q range of a PDF and tabulate it. The PDF is
 /// not needed any more afterwards. dy is the spacing of the table in ln(1/x);
@@ -60,6 +59,5 @@ private:
   PDF pdf_;
 };
 
-} // namespace lhagrid
 } // namespace hoppet
 #endif

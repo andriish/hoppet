@@ -108,17 +108,17 @@ If your sets are somewhere else, set `LHAPDF_DATA_PATH`. `lhagrid_data_path()` r
 
 ## C++ interface
 
-`hoppet_lhagrid.hh` has a class whose member functions have the names and conventions of `LHAPDF::PDF`. It is header only.
+`hoppet_lhagrid.hh` has a class whose member functions have the names and conventions of `LHAPDF::PDF`. `hoppet::mkPDF` corresponds to `LHAPDF::mkPDF`. It is header only.
 
 ```cpp
 #include "hoppet_lhagrid.hh"
-hoppet::lhagrid::PDF pdf("PDF4LHC21_40", 0);       // std::runtime_error if this fails
+hoppet::PDF pdf("PDF4LHC21_40", 0);       // std::runtime_error if this fails
 double g = pdf.xfxQ2(21, x, Q*Q);
 double as = pdf.alphasQ(Q), mb = pdf.quarkMass(5);
 std::string ref = pdf.entry("Reference");          // any metadata
 ```
 
-`hoppet_lhagrid_table.hh` also needs the hoppet library. `hoppet::lhagrid::TablePDF` reads a member, tabulates it with hoppet and evaluates that table, which is faster. There is one such table per program. `fill_table(pdf)` only fills it. See `examples/cpp/lhagrid_to_hoppet.cc`.
+`hoppet_lhagrid_table.hh` also needs the hoppet library. `hoppet::TablePDF` reads a member, tabulates it with hoppet and evaluates that table, which is faster. There is one such table per program. `fill_table(pdf)` only fills it. See `examples/cpp/lhagrid_to_hoppet.cc`.
 
 ## What is supported
 
