@@ -19,10 +19,9 @@ using namespace hoppet; // To access factscheme_MSbar
 using namespace LHAPDF;
 
 
-// Global PDF pointers.
+// Global PDF pointer
 LHAPDF::PDF *pdf = nullptr;                 // LHAPDF PDF used for xfxQ2 and asalphasQ
 HOPPETPDF::InitialPDF *hoppet_pdf = nullptr; // HOPPETPDF wrapper used for metadata/grid access
-
 
 /// Interface to LHAPDF as needed by hoppetAssign
 void lhapdf_interface(const double & x, const double & Q, double * res)  {
@@ -43,10 +42,7 @@ static void hoppet_interface(const double & x, const double & Q, double * res) {
 /// and transfers the PDF to hoppet. It needs the lhapdf_interface
 /// defined above.
 void load_lhapdf_assign_hoppet(const string & pdfname, int imem=0) {
-
-
-
-  // Start by loading a PDF set from LHAPDF for the direct xfxQ2 evaluation path.
+  // Start by loading a PDF set from LHAPDF
   auto t1 = chrono::high_resolution_clock::now();
   pdf = mkPDF(pdfname, imem);
   auto t2 = chrono::high_resolution_clock::now();
@@ -96,8 +92,6 @@ void load_lhapdf_assign_hoppet(const string & pdfname, int imem=0) {
 
   cout << "LHAPDF set: " << pdfname << " loaded successfully" << endl;
 
-  
-
   // Now let us define some hoppet specific parameters. These are
   // typical values, and should guarantee similar accuracy as can be
   // expected from LHAPDF
@@ -123,7 +117,6 @@ void load_lhapdf_assign_hoppet(const string & pdfname, int imem=0) {
   cout << " yorder:     " << yorder << endl;
   cout << " lnlnQorder: " << lnlnQorder << endl;
 
-  
   hoppetSetPoleMassVFN(mc,mb,mt); // set the pole masses
   hoppetSetYLnlnQInterpOrders(yorder, lnlnQorder); // Set the interpolation orders
   t1 = chrono::high_resolution_clock::now();
@@ -136,11 +129,7 @@ void load_lhapdf_assign_hoppet(const string & pdfname, int imem=0) {
   double Q0 = Qmin;
   hoppetSetCoupling(hoppet_pdf->alphasQ(Q0), Q0, nloop);
   t1 = chrono::high_resolution_clock::now();
-  //hoppetAssign(lhapdf_interface);
-
-
   hoppetAssign(hoppet_interface);
-  
   t2 = chrono::high_resolution_clock::now();
   cout << "Time to fill hoppet grid from LHAPDF: " << chrono::duration<double,milli>(t2 - t1).count() << " ms" << endl;
 
