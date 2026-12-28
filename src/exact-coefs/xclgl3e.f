@@ -731,7 +731,7 @@ c    ,                         -1103./4800.d0)
        endif
 *
        RETURN
-       END
+       END FUNCTION XLG3A
 *
 * =================================================================av==
       END MODULE XCLGL3E

@@ -163,15 +163,15 @@ int main(int argc, char** argv) {
   hoppetEvolve(asQ0, Q0, nloop, 1.0, heralhc_init, Q0);
 
   int nrep = 0;
-  bool global_pass = false;
+  bool global_pass = true;
 
 
-  global_pass |= check_thread_safety<PDFThreadTask>();
-  global_pass |= check_thread_safety<PDFOneFlavThreadTask>();
-  global_pass |= check_thread_safety<AlphaSThreadTask>();
+  global_pass &= check_thread_safety<PDFThreadTask>();
+  global_pass &= check_thread_safety<PDFOneFlavThreadTask>();
+  global_pass &= check_thread_safety<AlphaSThreadTask>();
 
   hoppetSetYLnlnQInterpOrders(4,3); // to try a case with warnings
-  global_pass |= check_thread_safety<PDFThreadTask>();
+  global_pass &= check_thread_safety<PDFThreadTask>();
 
   if (!global_pass) {
     cout << red << "Thread safety test failed!" << reset << endl;

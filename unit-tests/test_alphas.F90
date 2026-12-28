@@ -18,7 +18,7 @@ contains
     real(dp), parameter :: Qmin = Qvals(1), Qmax = Qvals(size(Qvals))
     integer , parameter :: nQ_fine = 200
     integer  :: iQ
-    real(dp), parameter :: Qvals_fine(0:nQ_fine) = [(Qmin*(Qmax/Qmin)**(real(iQ,dp)/(nQ_fine)), iQ=0,nQ_fine)]
+    real(dp) :: Qvals_fine(0:nQ_fine)
     !-- reference results for alphas_vfn
     real(dp), parameter :: ref_4loop_vfn(*) = [4.830605117006e-01_dp, 2.536789691195e-01_dp, 1.827498038423e-01_dp, 7.181752397345e-02_dp]
     !-- end of reference results    
@@ -29,6 +29,9 @@ contains
 
     if (.not. do_test("unit_tests_alphas")) return
 
+
+    ! set at run time: not all compilers (e.g. IBM XL) accept real powers in constant expressions
+    Qvals_fine = [(Qmin*(Qmax/Qmin)**(real(iQ,dp)/(nQ_fine)), iQ=0,nQ_fine)]
 
     default_dt = DefaultCouplingDt()
     !call SetDefaultCouplingDt(0.1_dp*default_dt)

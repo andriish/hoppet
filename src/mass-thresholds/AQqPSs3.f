@@ -18,7 +18,7 @@
       AQqPSs3=as**3*(1.0D0/2.0D0*LM*AUNPM1(x,NF)+AUNP0(x,NF))/NF
 *
       RETURN
-      END
+      END FUNCTION AQQPSS3
       REAL*8 FUNCTION DAQqPSs3(x,NF,LM,as)
 *     ------------------------------------
 *
@@ -31,7 +31,7 @@
       DAQqPSs3=as**3*(1.0D0/2.0D0*LM*APOLM1(x,NF)+APOL0(x,NF))/NF
 *
       RETURN
-      END
+      END FUNCTION DAQQPSS3
       REAL*8 FUNCTION AUNPM1(x,NF)
 *     ----------------------------
 *
@@ -158,7 +158,7 @@
       AUNPM1 =  G
 *
       RETURN
-      END      
+      END FUNCTION AUNPM1      
       REAL*8 FUNCTION APOLM1(x,NF)
 *     ----------------------------
 *
@@ -264,7 +264,7 @@
       APOLM1 =  G
 *
       RETURN
-      END      
+      END FUNCTION APOLM1      
       REAL*8 FUNCTION APOL0(x,NF)
 *     ---------------------------
 *
@@ -580,7 +580,7 @@
       APOL0 =  G
 *
       RETURN
-      END      
+      END FUNCTION APOL0      
       REAL*8 FUNCTION AUNP0(x,NF)
 *     ---------------------------
 * 
@@ -1062,7 +1062,7 @@
       AUNP0 =  G
 *
       RETURN
-      END
+      END FUNCTION AUNP0
 *     ------------------------------------------------------
 *      include 'hplog5.f'
 *      include 'daind.f'

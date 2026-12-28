@@ -371,7 +371,7 @@ contains
   ! relation between iflv_min and ncompmin
   function pdfgen_anti_0d(q) result(antiq)
     real(dp), intent(in) :: q(:,ncompmin:)
-    real(dp)             :: antiq(size(q,1),lbound(q,2):ubound(q,2))
+    real(dp)             :: antiq(size(q,1),ncompmin:ncompmin+size(q,2)-1)
     integer :: i
 
     !-- try to catch stupid and illegal uses...
@@ -391,7 +391,7 @@ contains
   !---------------------------------------------------
   function pdfgen_anti_1d(q) result(antiq)
     real(dp), intent(in) :: q(:,ncompmin:,:)
-    real(dp)             :: antiq(size(q,1),lbound(q,2):ubound(q,2),size(q,3))
+    real(dp)             :: antiq(size(q,1),ncompmin:ncompmin+size(q,2)-1,size(q,3))
     integer :: i
     do i = 1, size(q,dim=3)
        antiq(:,:,i) = pdfgen_anti_0d(q(:,:,i))

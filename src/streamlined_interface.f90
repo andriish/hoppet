@@ -521,6 +521,76 @@ end subroutine hoppetCachedEvolve
 
 
 !======================================================================
+!! Support for the C/C++ entry points that take a function pointer.
+!!
+!! A C function pointer cannot portably be received as a Fortran dummy
+!! procedure: nvfortran and AOCC flang crash when it is passed on to
+!! another procedure. So it is received as a c_funptr, stored here, and
+!! called through an ordinary Fortran module procedure.
+module hoppet_c_pdf_callback
+  use, intrinsic :: iso_c_binding
+  implicit none
+  private
+
+  abstract interface
+    subroutine c_pdf_interface(x, Q, res) bind(C)
+      use, intrinsic :: iso_c_binding
+      implicit none
+      real(c_double), intent(in)  :: x, Q
+      real(c_double), intent(out) :: res(*)
+    end subroutine c_pdf_interface
+  end interface
+
+  procedure(c_pdf_interface), pointer, save :: c_pdf_ptr => null()
+
+  public :: set_c_pdf, call_c_pdf
+contains
+  subroutine set_c_pdf(c_pdf)
+    type(c_funptr), intent(in) :: c_pdf
+    call c_f_procpointer(c_pdf, c_pdf_ptr)
+  end subroutine set_c_pdf
+
+  subroutine call_c_pdf(x, Q, res)
+    use types
+    real(dp), intent(in)  :: x, Q
+    real(dp), intent(out) :: res(*)
+    call c_pdf_ptr(x, Q, res)
+  end subroutine call_c_pdf
+end module hoppet_c_pdf_callback
+
+!! C/C++ version of hoppetAssign
+subroutine hoppetAssign_c(pdf_subroutine) bind(C,name="hoppetAssign_c")
+  use hoppet_c_pdf_callback
+  use, intrinsic :: iso_c_binding
+  implicit none
+  type(c_funptr), value :: pdf_subroutine
+  call set_c_pdf(pdf_subroutine)
+  call hoppetAssign(call_c_pdf)
+end subroutine hoppetAssign_c
+
+!! C/C++ version of hoppetEvolve
+subroutine hoppetEvolve_c(asQ0, Q0alphas, nloop, muR_Q, pdf_subroutine, Q0pdf) bind(C,name="hoppetEvolve_c")
+  use hoppet_c_pdf_callback
+  use, intrinsic :: iso_c_binding
+  implicit none
+  real(c_double), intent(in) :: asQ0, Q0alphas, muR_Q, Q0pdf
+  integer(c_int), intent(in) :: nloop
+  type(c_funptr), value      :: pdf_subroutine
+  call set_c_pdf(pdf_subroutine)
+  call hoppetEvolve(asQ0, Q0alphas, nloop, muR_Q, call_c_pdf, Q0pdf)
+end subroutine hoppetEvolve_c
+
+!! C/C++ version of hoppetCachedEvolve
+subroutine hoppetCachedEvolve_c(pdf_subroutine) bind(C,name="hoppetCachedEvolve_c")
+  use hoppet_c_pdf_callback
+  use, intrinsic :: iso_c_binding
+  implicit none
+  type(c_funptr), value :: pdf_subroutine
+  call set_c_pdf(pdf_subroutine)
+  call hoppetCachedEvolve(call_c_pdf)
+end subroutine hoppetCachedEvolve_c
+
+!======================================================================
 !! Return the strong coupling at scale Q
 function hoppetAlphaS(Q)
   use streamlined_interface ! this module which provides access to the array of tables

@@ -1654,7 +1654,7 @@ c    ,                         -1103./4800.d0)
 *
 *
        RETURN
-       END
+       END FUNCTION X2NP3A
 
        FUNCTION X2NM3A (X, DL, NF, CC)
 *
@@ -1702,7 +1702,7 @@ c    ,                         -1103./4800.d0)
      ,               + DL1**2 * C3A2 + DL1    * C3A1 + C3A0 )
 *
        RETURN
-       END
+       END FUNCTION X2NS3B
 *
 * ---------------------------------------------------------------------
 *
@@ -1782,7 +1782,7 @@ c    ,                         -1103./4800.d0)
      ,          + DL1**2 * C3A1/2.D0 + DL1 * C3A0 + C3DELT
 *
        RETURN
-       END
+       END FUNCTION X2NP3C
 
        FUNCTION X2NM3C (Y, NF)
 *
@@ -1821,7 +1821,7 @@ c    ,                         -1103./4800.d0)
      &     - 1280.D0/3.D0*z5*dabc2n*fl11
 *
        RETURN
-       END
+       END FUNCTION X2NP3C_FL11
 *
 * =================================================================av==
       END MODULE XC2NS3E

@@ -154,7 +154,7 @@ contains
        END IF
 !
        RETURN
-       END
+       END FUNCTION P3GQA_2404
 !
 ! =================================================================av==
      end module xpgq3a_2404

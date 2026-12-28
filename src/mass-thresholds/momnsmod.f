@@ -219,7 +219,7 @@
       STOP
 100   ODDMOMNS = G
       RETURN
-      END
+      END FUNCTION ODDMOMNS
       REAL*8 FUNCTION OMOM1(as,LL,NF)
 *     -------------------------------
 * 
@@ -230,7 +230,7 @@
 *
       OMOM1=ODEL(as,LL,NF) + MOMREG(as,LL,NF,N)
       RETURN
-      END
+      END FUNCTION OMOM1
       REAL*8 FUNCTION OMOM3(as,LL,NF)
 *     -------------------------------
 * 
@@ -242,7 +242,7 @@
       OMOM3=ODEL(as,LL,NF) + MOMREG(as,LL,NF,N)
      &      +MOMPLUS(as,LL,NF,N)
       RETURN
-      END
+      END FUNCTION OMOM3
       REAL*8 FUNCTION OMOM5(as,LL,NF)
 *     -------------------------------
 * 
@@ -254,7 +254,7 @@
       OMOM5=ODEL(as,LL,NF) + MOMREG(as,LL,NF,N)
      &      +MOMPLUS(as,LL,NF,N)
       RETURN
-      END
+      END FUNCTION OMOM5
       REAL*8 FUNCTION OMOM7(as,LL,NF)
 *     -------------------------------
 * 
@@ -266,7 +266,7 @@
       OMOM7=ODEL(as,LL,NF) + MOMREG(as,LL,NF,N)
      &      +MOMPLUS(as,LL,NF,N)
       RETURN
-      END
+      END FUNCTION OMOM7
       REAL*8 FUNCTION OMOM9(as,LL,NF)
 *     -------------------------------
 * 
@@ -278,7 +278,7 @@
       OMOM9=ODEL(as,LL,NF) + MOMREG(as,LL,NF,N)
      &      +MOMPLUS(as,LL,NF,N)
       RETURN
-      END
+      END FUNCTION OMOM9
       REAL*8 FUNCTION OMOM11(as,LL,NF)
 *     --------------------------------
 * 
@@ -290,7 +290,7 @@
       OMOM11=ODEL(as,LL,NF) + MOMREG(as,LL,NF,N)
      &      +MOMPLUS(as,LL,NF,N)
       RETURN
-      END
+      END FUNCTION OMOM11
       REAL*8 FUNCTION ODEL(as,LL,NF)
 *     ------------------------------
 *
@@ -358,7 +358,7 @@
       ODEL = G
 *
       RETURN
-      END
+      END FUNCTION ODEL
       REAL*8 FUNCTION OPLUS1(as,LL,NF,z)
 *     ----------------------------------
 *
@@ -576,7 +576,7 @@
       OPLUS1 = G
 *
       RETURN
-      END
+      END FUNCTION OPLUS1
       REAL*8 FUNCTION OPLUS2(as,LL,NF,z)
 *     ----------------------------------
 *
@@ -629,7 +629,7 @@
       OPLUS2 = G
 *
       RETURN
-      END
+      END FUNCTION OPLUS2
       REAL*8 FUNCTION OREG(as,LL,NF,z)
 *     --------------------------------
 *
@@ -1111,7 +1111,7 @@
       OREG = G
 *
       RETURN
-      END
+      END FUNCTION OREG
       REAL*8 FUNCTION MOMREG(as,LL,NF,N)
 *     ----------------------------------
 *
@@ -1135,7 +1135,7 @@
       MOMREG=DAIND(A,B,MOREG,EPS,KEY,MAX,KOU,EST)
 *
       RETURN
-      END
+      END FUNCTION MOMREG
       REAL*8 FUNCTION MOMPLUS(as,LL,NF,N)
 *     -----------------------------------
 *
@@ -1159,13 +1159,14 @@
       MOMPLUS=DAIND(A,B,MOPLUS,EPS,KEY,MAX,KOU,EST)
 *
       RETURN
-      END
+      END FUNCTION MOMPLUS
       REAL*8 FUNCTION MOREG(Y)
 *     ------------------------
 *
       IMPLICIT NONE
 *
-      REAL*8 as,LL,NF,Y,aas,LLL,NNF!,OREG
+      REAL*8 as,LL,NF,aas,LLL,NNF!,OREG
+      REAL*8, INTENT(IN) :: Y
       INTEGER N,NN
       COMMON/PAR/ aas, LLL, NNF, NN
       N=NN
@@ -1176,13 +1177,14 @@
       MOREG=OREG(as,LL,NF,Y)*Y**(N-1)
 *
       RETURN
-      END
+      END FUNCTION MOREG
       REAL*8 FUNCTION MOPLUS(Y)
 *     -------------------------
 *
       IMPLICIT NONE
 *
-      REAL*8 as,LL,NF,Y,aas,LLL,NNF!,OPLUS1,OPLUS2
+      REAL*8 as,LL,NF,aas,LLL,NNF!,OPLUS1,OPLUS2
+      REAL*8, INTENT(IN) :: Y
       INTEGER N,NN
       COMMON/PAR/ aas, LLL, NNF, NN
       N=NN
@@ -1193,7 +1195,7 @@
       MOPLUS=(OPLUS1(as,LL,NF,Y)+OPLUS2(as,LL,NF,Y))*(Y**(N-1)-1)
 *
       RETURN
-      END
+      END FUNCTION MOPLUS
 !      include 'hplog5.f'
 !      include 'daind_fake.f'
 

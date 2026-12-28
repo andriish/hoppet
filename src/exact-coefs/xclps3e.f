@@ -327,7 +327,7 @@
        endif
 *
        RETURN
-       END
+       END FUNCTION XLS3A
 *
 * =================================================================av==
       END MODULE XCLPS3E

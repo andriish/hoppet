@@ -296,7 +296,7 @@ contains
     character(len=*), intent(out) :: hostname
     !------------
     interface !to function: int gethostname(char *name, size_t namelen);
-    integer(c_int) function gethostname(name, namelen) bind(c)
+    integer(c_int) function gethostname(name, namelen) bind(c, name="gethostname")
        use, intrinsic  :: iso_c_binding, only: c_char, c_int, c_size_t
        integer(c_size_t), value, intent(in) :: namelen
        character(len=1,kind=c_char), dimension(namelen),  intent(inout) ::  name
