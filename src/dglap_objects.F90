@@ -715,7 +715,7 @@ contains
   function cobj_PConv(P,q_in) result(Pxq)
     type(split_mat), intent(in)         :: P
     real(dp),        intent(in), target :: q_in(0:,ncompmin:)
-    real(dp)                     :: Pxq(0:ubound(q_in,dim=1),ncompmin:ncompmax)
+    real(dp)                     :: Pxq(0:size(q_in,dim=1)-1,ncompmin:ncompmax)
     !-- for when we have to change rep
     integer                       :: pdfr
     !type(pdf_rep)                :: prep
@@ -1006,9 +1006,9 @@ contains
   function cobj_CConv(C,q) result(Cxq)
     type(coeff_mat), intent(in) :: C
     real(dp),   intent(in) :: q(0:,0:)
-    real(dp)               :: Cxq(0:ubound(q,dim=1))
+    real(dp)               :: Cxq(0:size(q,dim=1)-1)
     !--------------------------------------------------
-    real(dp) :: ud(0:ubound(q,dim=1))
+    real(dp) :: ud(0:size(q,dim=1)-1)
     real(dp), parameter :: uq2 = (4.0_dp/9.0_dp)
     real(dp), parameter :: dq2 = (1.0_dp/9.0_dp)
 
@@ -1203,10 +1203,10 @@ contains
     use pdf_representation
     type(mass_threshold_mat), intent(in) :: mtm
     real(dp),   intent(in) :: q(0:,ncompmin:)
-    real(dp)               :: Pxq(0:ubound(q,dim=1),ncompmin:ubound(q,dim=2))
-    real(dp) :: singlet(0:ubound(q,dim=1)), valence(0:ubound(q,dim=1)), qbar_sum(0:ubound(q,dim=1))
-    real(dp) :: dq_from_singlet(0:ubound(q,dim=1)) !!< addition to each flavour from singlet
-    real(dp) :: h_plus(0:ubound(q,dim=1)), h_minus(0:ubound(q,dim=1))
+    real(dp)               :: Pxq(0:size(q,dim=1)-1,ncompmin:ncompmin+size(q,dim=2)-1)
+    real(dp) :: singlet(0:size(q,dim=1)-1), valence(0:size(q,dim=1)-1), qbar_sum(0:size(q,dim=1)-1)
+    real(dp) :: dq_from_singlet(0:size(q,dim=1)-1) !!< addition to each flavour from singlet
+    real(dp) :: h_plus(0:size(q,dim=1)-1), h_minus(0:size(q,dim=1)-1)
     integer :: i, nf_light, nf_heavy
 
     if (GetPdfRep(q) /= pdfr_Human) call wae_error('ConvMTMNew',&

@@ -33,8 +33,9 @@ contains
     use integrator
     real(dp) :: daind
     real(dp), intent(in) :: a, b, eps
-    external fun
-    real(dp) :: fun
+    ! explicit interface: with an implicit one, nvfortran and AOCC flang cannot
+    ! resolve the generic ig_LinWeight
+    procedure(ignd_func) :: fun
     !interface 
     !  function fun(x)
     !    use types; implicit none

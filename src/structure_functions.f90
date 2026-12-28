@@ -1421,7 +1421,7 @@ contains
     real(dp), intent(in) :: C2_f(0:,ncompmin:), CL_f(0:,ncompmin:), C3_f(0:,ncompmin:)
     real(dp) :: C2_f_fl11(0:grid%ny,ncompmin:ncompmax)
     real(dp) :: CL_f_fl11(0:grid%ny,ncompmin:ncompmax)
-    real(dp) :: res(0:ubound(C2_f,dim=1), -6:7)
+    real(dp) :: res(0:size(C2_f,dim=1)-1, -6:7)
     C2_f_fl11 = zero
     CL_f_fl11 = zero
     res = structure_function_general_full(C2_f, CL_f, C3_f, C2_f_fl11, CL_f_fl11, C2_f_fl11, CL_f_fl11)
@@ -1447,7 +1447,7 @@ contains
     real(dp), intent(in) :: C2_f_fl11x(0:,ncompmin:), CL_f_fl11x(0:,ncompmin:)
     real(dp) :: C2_f_NC(0:grid%ny,ncompmin:ncompmax)
     real(dp) :: CL_f_NC(0:grid%ny,ncompmin:ncompmax)
-    real(dp)             :: res(0:ubound(C2_f,dim=1), -6:7)
+    real(dp)             :: res(0:size(C2_f,dim=1)-1, -6:7)
     !----------------------
     ! not just up and down, but the sum 
     real(dp) :: u(0:grid%ny), d(0:grid%ny), ubar(0:grid%ny), dbar(0:grid%ny) 
@@ -1565,48 +1565,49 @@ contains
     !res(:,iF2EM) = half * res(:,iF2EM)
     !res(:,iF1EM) = half * res(:,iF1EM)
 
-  contains
-
-    ! fl11 terms of the Z structure functions from fx = fl11_split(...)
-    function fl11_Z(fx) result(fl11)
-      real(dp), intent(in) :: fx(0:,ncompmin:)
-      real(dp)             :: fl11(0:ubound(fx,dim=1))
-      real(dp) :: sum_e, sum_v, sum_e2
-      call fl11_sums(sum_e, sum_v, sum_e2)
-      fl11 = zero
-      ! MVV's functions vanish with sum_e (nf = 3), the Z terms cannot be built
-      if (sum_e == zero) return
-      fl11 = sum_v/(three*sum_e) * (half*two_vi_Z_down*(dlike(fx) + dbarlike(fx)) + &
-           &                        half*two_vi_Z_up  *(ulike(fx) + ubarlike(fx))) + &
-           & (sum_v/sum_e)**2 * two*sum_e2 * fx(:,0)
-    end function fl11_Z
-
-    ! fl11 terms of the gamma-Z structure functions from fx = fl11_split(...)
-    function fl11_gZ(fx) result(fl11)
-      real(dp), intent(in) :: fx(0:,ncompmin:)
-      real(dp)             :: fl11(0:ubound(fx,dim=1))
-      real(dp) :: sum_e, sum_v, sum_e2
-      call fl11_sums(sum_e, sum_v, sum_e2)
-      fl11 = zero
-      if (sum_e == zero) return
-      fl11 = sum_v/(three*sum_e) * (e_down*(dlike(fx) + dbarlike(fx)) + &
-           &                        e_up  *(ulike(fx) + ubarlike(fx))) + &
-           & one/three * (half*two_vi_Z_down*(dlike(fx) + dbarlike(fx)) + &
-           &              half*two_vi_Z_up  *(ulike(fx) + ubarlike(fx))) + &
-           & two*sum_v/sum_e * two*sum_e2 * fx(:,0)
-    end function fl11_gZ
-
-    ! sums of e_q, g_V,q and e_q^2 over the nf_lcl light flavours
-    subroutine fl11_sums(sum_e, sum_v, sum_e2)
-      real(dp), intent(out) :: sum_e, sum_v, sum_e2
-      integer :: nup, ndown
-      nup = nf_lcl/2; ndown = nf_lcl - nup
-      sum_e  = nup*e_up + ndown*e_down
-      sum_v  = half*(nup*two_vi_Z_up + ndown*two_vi_Z_down)
-      sum_e2 = nup*e_up**2 + ndown*e_down**2
-    end subroutine fl11_sums
-
   end function structure_function_general_full
+
+  !----------------------------------------------------------------------
+  ! (the next three are module rather than internal procedures because AOCC
+  ! flang 6.0 generates NaNs for the internal versions)
+  ! fl11 terms of the Z structure functions from fx = fl11_split(...)
+  function fl11_Z(fx) result(fl11)
+    real(dp), intent(in) :: fx(0:,ncompmin:)
+    real(dp)             :: fl11(0:size(fx,dim=1)-1)
+    real(dp) :: sum_e, sum_v, sum_e2
+    call fl11_sums(sum_e, sum_v, sum_e2)
+    fl11 = zero
+    ! MVV's functions vanish with sum_e (nf = 3), the Z terms cannot be built
+    if (sum_e == zero) return
+    fl11 = sum_v/(three*sum_e) * (half*two_vi_Z_down*(dlike(fx) + dbarlike(fx)) + &
+         &                        half*two_vi_Z_up  *(ulike(fx) + ubarlike(fx))) + &
+         & (sum_v/sum_e)**2 * two*sum_e2 * fx(:,0)
+  end function fl11_Z
+
+  ! fl11 terms of the gamma-Z structure functions from fx = fl11_split(...)
+  function fl11_gZ(fx) result(fl11)
+    real(dp), intent(in) :: fx(0:,ncompmin:)
+    real(dp)             :: fl11(0:size(fx,dim=1)-1)
+    real(dp) :: sum_e, sum_v, sum_e2
+    call fl11_sums(sum_e, sum_v, sum_e2)
+    fl11 = zero
+    if (sum_e == zero) return
+    fl11 = sum_v/(three*sum_e) * (e_down*(dlike(fx) + dbarlike(fx)) + &
+         &                        e_up  *(ulike(fx) + ubarlike(fx))) + &
+         & one/three * (half*two_vi_Z_down*(dlike(fx) + dbarlike(fx)) + &
+         &              half*two_vi_Z_up  *(ulike(fx) + ubarlike(fx))) + &
+         & two*sum_v/sum_e * two*sum_e2 * fx(:,0)
+  end function fl11_gZ
+
+  ! sums of e_q, g_V,q and e_q^2 over the nf_lcl light flavours
+  subroutine fl11_sums(sum_e, sum_v, sum_e2)
+    real(dp), intent(out) :: sum_e, sum_v, sum_e2
+    integer :: nup, ndown
+    nup = nf_lcl/2; ndown = nf_lcl - nup
+    sum_e  = nup*e_up + ndown*e_down
+    sum_v  = half*(nup*two_vi_Z_up + ndown*two_vi_Z_down)
+    sum_e2 = nup*e_up**2 + ndown*e_down**2
+  end subroutine fl11_sums
 
   !----------------------------------------------------------------------
   ! The pieces of an fl11 coefficient function C (C2N3LO_fl11 or
@@ -1620,8 +1621,8 @@ contains
   function fl11_split(C, f) result(res)
     type(split_mat), intent(in) :: C
     real(dp),        intent(in) :: f(0:,ncompmin:)
-    real(dp) :: res(0:ubound(f,dim=1),ncompmin:ncompmax)
-    real(dp) :: fg(0:ubound(f,dim=1),ncompmin:ncompmax), cg(0:ubound(f,dim=1),ncompmin:ncompmax)
+    real(dp) :: res(0:size(f,dim=1)-1,ncompmin:ncompmax)
+    real(dp) :: fg(0:size(f,dim=1)-1,ncompmin:ncompmax), cg(0:size(f,dim=1)-1,ncompmin:ncompmax)
     integer  :: i
     res = zero
     do i = -nf_lcl, nf_lcl
@@ -1637,25 +1638,25 @@ contains
   !----------------------------------------------------------------------
   function ulike(f) result(res)
     real(dp), intent(in) :: f(0:,ncompmin:)
-    real(dp)             :: res(0:ubound(f,dim=1))
+    real(dp)             :: res(0:size(f,dim=1)-1)
     res = sum(f(:, 2: nf_lcl: 2), dim=2)
   end function ulike
   !----------------------------------------------------------------------
   function dlike(f) result(res)
     real(dp), intent(in) :: f(0:,ncompmin:)
-    real(dp)             :: res(0:ubound(f,dim=1))
+    real(dp)             :: res(0:size(f,dim=1)-1)
     res = sum(f(:, 1: nf_lcl: 2), dim=2)
   end function dlike
   !----------------------------------------------------------------------
   function ubarlike(f) result(res)
     real(dp), intent(in) :: f(0:,ncompmin:)
-    real(dp)             :: res(0:ubound(f,dim=1))
+    real(dp)             :: res(0:size(f,dim=1)-1)
     res = sum(f(:,-2:-nf_lcl:-2), dim=2)
   end function ubarlike
   !----------------------------------------------------------------------
   function dbarlike(f) result(res)
     real(dp), intent(in) :: f(0:,ncompmin:)
-    real(dp)             :: res(0:ubound(f,dim=1))
+    real(dp)             :: res(0:size(f,dim=1)-1)
     res = sum(f(:,-1:-nf_lcl:-2), dim=2)
   end function dbarlike
   

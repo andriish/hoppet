@@ -18,15 +18,20 @@ contains
   ! Algorithm uses instead [Prod_{j} (x-j)] / (x-i) unless one
   ! of the x-i==0 in which case the result is just 0,...,0,,1,0...,0
   !
-  ! For simplicity of caching, n == ubound(weights), is limited .le. nmax
+  ! n == ubound(weights), is limited .le. nmax
+  !
+  ! NB: this gets called in PDF evaluation, so it must remain thread safe
+  ! (e.g. no caching in saved variables)
   subroutine uniform_interpolation_weights(x,weights)
     use warnings_and_errors; use consts_dp
     real(dp), intent(in)  :: x
     real(dp), intent(out) :: weights(0:)
     !-----------------------------------------
     integer,  parameter :: nmax = 9
-    !                                           order=n
-    real(dp), save      :: normalisation(0:nmax,0:nmax) = zero
+    !-- factorials, exactly representable in double precision
+    real(dp), parameter :: fact(0:nmax) = [1.0_dp, 1.0_dp, 2.0_dp, 6.0_dp, 24.0_dp, &
+         &                 120.0_dp, 720.0_dp, 5040.0_dp, 40320.0_dp, 362880.0_dp]
+    real(dp)            :: normalisation
     real(dp)            :: dists(0:nmax)
     real(dp)            :: prod
     integer             :: n, i
@@ -35,20 +40,6 @@ contains
     if (n > nmax) call wae_error('uniform_interpolation_weights',&
          &'ubound of weights is too large:',intval=n)
 
-    !-- intialise once for each n
-    if (normalisation(0,n) == zero) then
-       !-- calculate factorial
-       normalisation(0,n) = one
-       do i = 1, n
-         normalisation(0,n) = normalisation(0,n) * (-i)
-       end do
-       !-- calculate inverse weight "normalisations"
-       do i = 1, n
-         normalisation(i,n) = (normalisation(i-1,n) * i)/(i-1-n)
-       end do
-       normalisation(:n,n) = one / normalisation(:n,n)
-    end if
-    
     prod = one
     do i = 0, n
       dists(i) = x - i
@@ -61,7 +52,9 @@ contains
     end do
     !prod = product(dists)
     do i = 0, n
-      weights(i) = prod * normalisation(i,n) / dists(i)
+      normalisation = one / (fact(i) * fact(n-i))
+      if (mod(n-i,2) /= 0) normalisation = -normalisation
+      weights(i) = prod * normalisation / dists(i)
     end do
     
   end subroutine uniform_interpolation_weights

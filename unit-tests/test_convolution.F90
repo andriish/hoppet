@@ -124,6 +124,9 @@ contains
     do igrid = 1, size(test_grids)
       this_grid = test_grids(igrid)
       call InitGridConv(this_grid, pqq, sf_Pqq)
+      ! allocate explicitly: XL Fortran 16 gets the size wrong when it
+      ! allocates on assignment from a function result with lower bound 0
+      allocate(delta(0:this_grid%ny), pqq_delta(0:this_grid%ny))
       delta = approxDeltaFn(this_grid)
       pqq_delta = pqq * delta
       do i = 1, size(ytest_vals)
@@ -131,6 +134,7 @@ contains
         y = ytest_vals(i)
         call check_approx_eq("test_approxDeltaFn", pqq_delta.aty.(y.with.this_grid), sf_Pqq(y), 1e-7_dp)
       end do
+      deallocate(delta, pqq_delta)
       call Delete(pqq)
     end do
 
