@@ -1543,7 +1543,7 @@ c    ,                         -223./4800.d0)
        X3NM3A = C3QQ3 + SP2M/3.D0* CF*(CA-2.*CF)**2 - C3QQ3L
 *
        RETURN
-       END FUNCTION X3NM3A
+       END
 
        FUNCTION X3NP3A (X, DL, NF, V)
 *
@@ -1590,7 +1590,7 @@ c    ,                         -223./4800.d0)
      ,               + DL1**2 * C3A2 + DL1    * C3A1 + C3A0 )
 *
        RETURN
-       END FUNCTION X3NS3B
+       END
 *
 * ---------------------------------------------------------------------
 *
@@ -1668,7 +1668,7 @@ c    ,                         -223./4800.d0)
      ,          + DL1**2 * C3A1/2.D0 + DL1 * C3A0 + C3DELT 
 *
        RETURN
-       END FUNCTION X3NS3C
+       END
 
        FUNCTION X3NP3C (Y, DL, NF)
 *

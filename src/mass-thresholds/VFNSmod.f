@@ -528,7 +528,7 @@ c     For accessing moments
 105   CONTINUE
       WRITE(6,*) 
      &'-----------------------------------------------------------'
-      END SUBROUTINE VFNS3SUB
+      END
       SUBROUTINE INIT
 *     ---------------
 *     ------------------------------------------------------------------------
@@ -545,7 +545,7 @@ c     For accessing moments
       LL = 1.0D1
 *
       RETURN
-      END SUBROUTINE INIT
+      END
       REAL*8 FUNCTION DIST(z)
 *     --------------------------
 *     ------------------------------------------------------------------------
@@ -562,7 +562,7 @@ c     For accessing moments
       DIST=3.0D0*(1.0D0-z)**5
 *
       RETURN
-      END FUNCTION DIST
+      END
       REAL*8 FUNCTION AQG3NF(z)
 *     -------------------------
 *     ------------------------------------------------------------------------
@@ -843,7 +843,7 @@ c     For accessing moments
      &+ 4.D0/9.D0*w(33) + 8.D0/9.D0*w(34)
 *
       RETURN
-      END FUNCTION AQG3NF      
+      END      
       REAL*8 FUNCTION RED0(z)
 *     -----------------------
 *     ------------------------------------------------------------------------
@@ -1737,7 +1737,7 @@ c     For accessing moments
      &+ 1.D0/6.D0*w(6) + w(7) + w(8)
 *
       RETURN
-      END FUNCTION RED0      
+      END      
       REAL*8 FUNCTION RED1(z)
 *     -----------------------
 *     ------------------------------------------------------------------------
@@ -3023,7 +3023,7 @@ c     For accessing moments
       RED1 = w(2) + w(3) + 1.D0/12.D0*w(4) + w(5)
 *
       RETURN
-      END FUNCTION RED1      
+      END      
       REAL*8 FUNCTION ANSREG1(z,nf,as,LL)
 *     -----------------------------------
 *     ------------------------------------------------------------------------
@@ -4644,7 +4644,7 @@ c     For accessing moments
       ANSREG1 = w(2)
 *
       RETURN
-      END FUNCTION ANSREG1            
+      END            
       REAL*8 FUNCTION ANSREG2(z,nf,as,LL)
 *     ----------------------------------
 *     ------------------------------------------------------------------------
@@ -6216,7 +6216,7 @@ c     For accessing moments
       ANSREG2 = w(2)
 *
       RETURN
-      END FUNCTION ANSREG2            
+      END            
       REAL*8 FUNCTION BNSREG(z,nf,as,LL)
 *     ----------------------------------
 *     ------------------------------------------------------------------------
@@ -6726,7 +6726,7 @@ c     For accessing moments
       BNSREG = G
 *
       RETURN
-      END FUNCTION BNSREG      
+      END      
       REAL*8 FUNCTION ANSREG(z,nf,as,LL)
 *     ----------------------------------
 *     ------------------------------------------------------------------------
@@ -6774,7 +6774,7 @@ c     For accessing moments
       ANSREG = ANSR
 *
       RETURN
-      END FUNCTION ANSREG      
+      END      
       REAL*8 FUNCTION ANSPLU2(z,nf,as,LL)
 *     -----------------------------------
 *     ------------------------------------------------------------------------
@@ -6823,7 +6823,7 @@ c     For accessing moments
      &- 8.0D0*Hr2(0,1))/(3.0D0*(1.0D0 - z)**2)
 *
       RETURN
-      END FUNCTION ANSPLU2      
+      END      
       REAL*8 FUNCTION ANSPLU1(z,nf,as,LL)
 *     -----------------------------------
 *     ------------------------------------------------------------------------
@@ -6993,7 +6993,7 @@ c     For accessing moments
       ANSPLU1 = 4.0D0*TF*as**2*w(10)*w(1)
 *
       RETURN
-      END FUNCTION ANSPLU1      
+      END      
       REAL*8 FUNCTION ANSDEL(z,nf,as,LL)
 *     ----------------------------------
 *     ------------------------------------------------------------------------
@@ -7090,7 +7090,7 @@ c     For accessing moments
 *      WRITE(6,*) 'LL,ANSDEL=',LL,ANSDEL
 *
       RETURN
-      END FUNCTION ANSDEL      
+      END      
       REAL*8 FUNCTION NSREG(z,nf,as,LL)
 *     ---------------------------------
 *     ------------------------------------------------------------------------
@@ -7371,7 +7371,7 @@ c     For accessing moments
       NSREG = as**2*w(12)
 *
       RETURN
-      END FUNCTION NSREG      
+      END      
       REAL*8 FUNCTION NSPLU(z,nf,as,LL)
 *     ---------------------------------
 *     ------------------------------------------------------------------------
@@ -7450,7 +7450,7 @@ c     For accessing moments
       NSPLU = 2.0D0*TF*as**2*w(2)*w(1)
 *
       RETURN
-      END FUNCTION NSPLU      
+      END      
       REAL*8 FUNCTION NSDEL(z,nf,as,LL)
 *     ---------------------------------
 *     ------------------------------------------------------------------------
@@ -7551,7 +7551,7 @@ c     For accessing moments
       NSDEL = 1.0D0 + w(1)
 *
       RETURN
-      END FUNCTION NSDEL      
+      END      
       REAL*8 FUNCTION AGGREG0(z,nf,as,LLQ)
 *     ------------------------------------
 *     ------------------------------------------------------------------------
@@ -8367,7 +8367,7 @@ c     For accessing moments
 *
       AGGREG0=G*as**3
       RETURN
-      END FUNCTION AGGREG0
+      END
       REAL*8 FUNCTION AGGREG1(z,nf,as,LL)
 *     -----------------------------------
 *     ------------------------------------------------------------------------
@@ -10482,7 +10482,7 @@ c     For accessing moments
       AGGREG1 = G*as**3
 *
       RETURN
-      END FUNCTION AGGREG1
+      END
       REAL*8 FUNCTION AGGPLU(z,nf,as,LL)
 *     ---------------------------------
 *     ------------------------------------------------------------------------
@@ -10538,7 +10538,7 @@ c     For accessing moments
       AGGPLU = CA*w(4)*w(2)*w(1)*as**3
 *
       RETURN
-      END FUNCTION AGGPLU      
+      END      
       REAL*8 FUNCTION AGGDEL(z,nf,as,LL)
 *     ---------------------------------
 *     ------------------------------------------------------------------------
@@ -10610,7 +10610,7 @@ c     For accessing moments
       AGGDEL = TF*w(1)*as**3
 *
       RETURN
-      END FUNCTION AGGDEL      
+      END      
       REAL*8 FUNCTION APS1(z,nf,as,LL)
 *     --------------------------------
 *     ------------------------------------------------------------------------
@@ -11564,7 +11564,7 @@ c     For accessing moments
       APS1 = 2*CF*w(47)*as**3
 *
       RETURN
-      END FUNCTION APS1      
+      END      
       REAL*8 FUNCTION APS2(z,nf,as,LL)
 *     --------------------------------
 *     ------------------------------------------------------------------------
@@ -11788,7 +11788,7 @@ c     For accessing moments
       APS2 = 8*TF*w(31)*as**3
 *
       RETURN
-      END FUNCTION APS2      
+      END      
       REAL*8 FUNCTION GGREG(z,nf,as,LL)
 *     ---------------------------------
 *     ------------------------------------------------------------------------
@@ -13559,7 +13559,7 @@ c     For accessing moments
      &     - 243*z)*nf )
 *
       RETURN
-      END FUNCTION GGREG      
+      END      
       REAL*8 FUNCTION GGPLU(z,nf,as,LL)
 *     ---------------------------------
 *     ------------------------------------------------------------------------
@@ -13637,7 +13637,7 @@ c     For accessing moments
       GGPLU = 2*TF*as**2*w(2)*w(1)
 *
       RETURN
-      END FUNCTION GGPLU      
+      END      
       REAL*8 FUNCTION GGDEL(z,nf,as,LL)
 *     ---------------------------------
 *     ------------------------------------------------------------------------
@@ -13733,7 +13733,7 @@ c     For accessing moments
       GGDEL = 1.0D0 + w(1) 
 *
       RETURN
-      END FUNCTION GGDEL      
+      END      
       REAL*8 FUNCTION PS(z,nf,as,LL)
 *     ------------------------------
 *     ------------------------------------------------------------------------
@@ -14730,7 +14730,7 @@ c     For accessing moments
       PS = 2*TF*CF*w(45)
 *
       RETURN
-      END FUNCTION PS      
+      END      
       REAL*8 FUNCTION QG(z,nf,as,LL)
 *     ------------------------------
 *     ------------------------------------------------------------------------
@@ -17971,7 +17971,7 @@ c     For accessing moments
       QG = w(96) + w(97)
 *
       RETURN
-      END FUNCTION QG
+      END
       REAL*8 FUNCTION AGQ(z,nf,as,LL)
 *     ------------------------------
 *     ------------------------------------------------------------------------
@@ -18548,7 +18548,7 @@ c     For accessing moments
       AGQ = CF*w(30)*as**3
 *
       RETURN
-      END FUNCTION AGQ      
+      END      
       REAL*8 FUNCTION GQ(z,nf,as,LL)
 *     ------------------------------
 *     ------------------------------------------------------------------------
@@ -19074,7 +19074,7 @@ c     For accessing moments
       GQ = TF*w(17)
 *
       RETURN
-      END FUNCTION GQ
+      END
       REAL*8 FUNCTION QGL(z,nf,as,LL)
 *     -------------------------------
 *     ------------------------------------------------------------------------
@@ -19507,7 +19507,7 @@ c     For accessing moments
       QGL = TF**2*w(21)
 *
       RETURN
-      END FUNCTION QGL
+      END
       REAL*8 FUNCTION PSL(z,nf,as,LL)
 *     -------------------------------
 *     ------------------------------------------------------------------------
@@ -19668,7 +19668,7 @@ c     For accessing moments
       PSL = 8.D0/3.D0*TF**2*CF*as**3*w(13)
 *
       RETURN
-      END FUNCTION PSL
+      END
       SUBROUTINE PARAM(INLO,IQ2)
 *     --------------------------
 *     ------------------------------------------------------------------------
@@ -19846,7 +19846,7 @@ c     For accessing moments
 101   WRITE(6,*) '**** STOP: INLO,IQ2=', INLO,IQ2
       STOP
 *
-      END SUBROUTINE PARAM
+      END
       REAL*8 FUNCTION NSDIS(z)
 *     ------------------------
 *     ------------------------------------------------------------------------
@@ -19866,7 +19866,7 @@ c     For accessing moments
       NSDIS = XNNS*z**XANS*(1.0D0-z)**XBNS*(1.0D0+XCNS*z**XDNS)
 *
       RETURN
-      END FUNCTION NSDIS
+      END
       REAL*8 FUNCTION SIGDIS(z)
 *     ------------------------
 *     ------------------------------------------------------------------------
@@ -19892,7 +19892,7 @@ c     For accessing moments
      &         *CDIS
 *
       RETURN
-      END FUNCTION SIGDIS
+      END
       REAL*8 FUNCTION GLUDIS(z)
 *     -------------------------
 *     ------------------------------------------------------------------------
@@ -19918,7 +19918,7 @@ c     For accessing moments
      &       *CDIS
 *
       RETURN
-      END FUNCTION GLUDIS
+      END
       REAL*8 FUNCTION MOMNS(N,x,nf,as,LL)
 *     -----------------------------------
 *     ------------------------------------------------------------------------
@@ -19964,7 +19964,7 @@ c     For accessing moments
       MOMNS=MOMNSDEL+MOMNSPLU+MOMNSREG 
 *
       RETURN
-      END FUNCTION MOMNS
+      END
       REAL*8 FUNCTION aMOMNSPLU(y)
 *     ----------------------------
 *     ------------------------------------------------------------------------
@@ -19985,7 +19985,7 @@ c     For accessing moments
      &       +   ANSPLU1(y,nf,as,LL) + ANSPLU2(y,nf,as,LL))
 * 
       RETURN
-      END FUNCTION AMOMNSPLU
+      END
       REAL*8 FUNCTION aMOMNSREG(y)
 *     ----------------------------
 *     ------------------------------------------------------------------------
@@ -20006,7 +20006,7 @@ c     For accessing moments
      &            +ANSREG(y,nf,as,LL))
 * 
       RETURN
-      END FUNCTION AMOMNSREG
+      END
       REAL*8 FUNCTION MOMGG(N,x,nf,as,LL)
 *     -----------------------------------
 *     ------------------------------------------------------------------------
@@ -20051,7 +20051,7 @@ c     For accessing moments
       MOMGG=MOMGGDEL+MOMGGPLU+MOMGGREG
 *
       RETURN
-      END FUNCTION MOMGG
+      END
       REAL*8 FUNCTION aMOMGGPLU(y)
 *     ----------------------------
 *     ------------------------------------------------------------------------
@@ -20072,7 +20072,7 @@ c     For accessing moments
      &          GGPLU(y,nf,as,LL)+AGGPLU(y,nf,as,LL))
 * 
       RETURN
-      END FUNCTION AMOMGGPLU
+      END
       REAL*8 FUNCTION aMOMGGREG(y)
 *     ----------------------------
 *     ------------------------------------------------------------------------
@@ -20102,7 +20102,7 @@ c     For accessing moments
       aMOMGGREG = y**(NN-1.0D0)*(GGREG(y,nf,as,LL)+AGG)
 *
       RETURN
-      END FUNCTION AMOMGGREG
+      END
       REAL*8 FUNCTION MOMQG(N,x,nf,as,LL)
 *     -----------------------------------
 *     ------------------------------------------------------------------------
@@ -20134,7 +20134,7 @@ c     For accessing moments
       WRITE(6,*) 'KOUNT,EST=',KOUNT,EST
 * 
       RETURN
-      END FUNCTION MOMQG
+      END
       REAL*8 FUNCTION MQG(z)
 *     ----------------------
 *     ------------------------------------------------------------------------
@@ -20158,7 +20158,7 @@ c     For accessing moments
      &                   +(aQg3(z)/2+RED+nf*AQG3NF(z))*as**3)
 * 
       RETURN
-      END FUNCTION MQG
+      END
       REAL*8 FUNCTION MOMPSL(N,x,nf,as,LL)
 *     ------------------------------------
 *     ------------------------------------------------------------------------
@@ -20191,7 +20191,7 @@ c     For accessing moments
       WRITE(6,*) 'KOUNT,EST=',KOUNT,EST
 * 
       RETURN
-      END FUNCTION MOMPSL
+      END
       REAL*8 FUNCTION MPSL(z)
 *     -----------------------
 *     ------------------------------------------------------------------------
@@ -20210,7 +20210,7 @@ c     For accessing moments
       MPSL = z**(NN-1.0D0)*PSL(z,nf,as,LL)
 * 
       RETURN
-      END FUNCTION MPSL
+      END
       REAL*8 FUNCTION MPS(z)
 *     ----------------------
 *     ------------------------------------------------------------------------
@@ -20229,7 +20229,7 @@ c     For accessing moments
       MPS = z**(NN-1.0D0)*PS(z,nf,as,LL)
 * 
       RETURN
-      END FUNCTION MPS
+      END
       REAL*8 FUNCTION MOMPS(N,x,nf,as,LL)
 *     ------------------------------------
 *     ------------------------------------------------------------------------
@@ -20263,7 +20263,7 @@ c     For accessing moments
       WRITE(6,*) 'KOUNT,EST=',KOUNT,EST
 * 
       RETURN
-      END FUNCTION MOMPS
+      END
       REAL*8 FUNCTION MOMQGL(N,x,nf,as,LL)
 *     ------------------------------------
 *     ------------------------------------------------------------------------
@@ -20295,7 +20295,7 @@ c     For accessing moments
       WRITE(6,*) 'KOUNT,EST=',KOUNT,EST
 * 
       RETURN
-      END FUNCTION MOMQGL
+      END
       REAL*8 FUNCTION MQGL(z)
 *     -----------------------
 *     ------------------------------------------------------------------------
@@ -20314,7 +20314,7 @@ c     For accessing moments
       MQGL = z**(NN-1.0D0)*QGL(z,nf,as,LL)
 * 
       RETURN
-      END FUNCTION MQGL
+      END
       REAL*8 FUNCTION MOMGQ(N,x,nf,as,LL)
 *     -----------------------------------
 *     ------------------------------------------------------------------------
@@ -20346,7 +20346,7 @@ c     For accessing moments
       WRITE(6,*) 'KOUNT,EST=',KOUNT,EST
 * 
       RETURN
-      END FUNCTION MOMGQ
+      END
       REAL*8 FUNCTION MGQ(z)
 *     ----------------------
 *     ------------------------------------------------------------------------
@@ -20365,7 +20365,7 @@ c     For accessing moments
       MGQ = z**(NN-1.0D0)*GQ(z,nf,as,LL)
 * 
       RETURN
-      END FUNCTION MGQ
+      END
       REAL*8 FUNCTION MOMAPS(N,x,nf,as,LL)
 *     ------------------------------------
 *     ------------------------------------------------------------------------
@@ -20397,7 +20397,7 @@ c     For accessing moments
       WRITE(6,*) 'KOUNT,EST=',KOUNT,EST
 * 
       RETURN
-      END FUNCTION MOMAPS
+      END
       REAL*8 FUNCTION AMPS(z)
 *     -----------------------
 *     ------------------------------------------------------------------------
@@ -20416,7 +20416,7 @@ c     For accessing moments
       AMPS = z**(NN-1.0D0)*(APS1(z,nf,as,LL)+APS2(z,nf,as,LL))
 * 
       RETURN
-      END FUNCTION AMPS
+      END
       REAL*8 FUNCTION MOMAGQ(N,x,nf,as,LL)
 *     ------------------------------------
 *     ------------------------------------------------------------------------
@@ -20448,7 +20448,7 @@ c     For accessing moments
       WRITE(6,*) 'KOUNT,EST=',KOUNT,EST
 * 
       RETURN
-      END FUNCTION MOMAGQ
+      END
       REAL*8 FUNCTION AMGQ(z)
 *     -----------------------
 *     ------------------------------------------------------------------------
@@ -20467,7 +20467,7 @@ c     For accessing moments
       AMGQ = z**(NN-1.0D0)*AGQ(z,nf,as,LL)
 * 
       RETURN
-      END FUNCTION AMGQ
+      END
       REAL*8 FUNCTION MOMGGF(A1,A2,A3,A4,A5)
 *     --------------------------------------
 *     ------------------------------------------------------------------------
@@ -20534,7 +20534,7 @@ c     For accessing moments
       MOMGGF = 1.0D0 + 1.D0/1125.D0*w(1)
 *
       RETURN
-      END FUNCTION MOMGGF
+      END
       REAL*8 FUNCTION MOMGQF(A1,A2,A3,A4,A5)
 *     --------------------------------------
 *     ------------------------------------------------------------------------
@@ -20579,7 +20579,7 @@ c     For accessing moments
       MOMGQF = 1.D0/10125.D0*w(1)
 *
       RETURN
-      END FUNCTION MOMGQF
+      END
       REAL*8 FUNCTION MOMPSLF(a1,a2,a3,a4,a5)
 *     ---------------------------------------
 *     ------------------------------------------------------------------------
@@ -20611,7 +20611,7 @@ c     For accessing moments
       MOMPSLF =  1.D0/10125.D0*w(1)
 *
       RETURN
-      END FUNCTION MOMPSLF
+      END
       REAL*8 FUNCTION MOMQGLF(a1,a2,a3,a4,a5)
 *     ---------------------------------------
 *     ------------------------------------------------------------------------
@@ -20642,7 +20642,7 @@ c     For accessing moments
       MOMQGLF =  1.D0/2025.D0*w(1)
 *
       RETURN
-      END FUNCTION MOMQGLF
+      END
       REAL*8 FUNCTION MOMPSF(a1,a2,a3,a4,a5)
 *     --------------------------------------
 *     ------------------------------------------------------------------------
@@ -20690,7 +20690,7 @@ c     For accessing moments
       MOMPSF = 1.D0/10125.D0*w(1)
 *
       RETURN
-      END FUNCTION MOMPSF
+      END
       REAL*8 FUNCTION MOMQGF(a1,a2,a3,a4,a5)
 *     --------------------------------------
 *     ------------------------------------------------------------------------
@@ -20761,7 +20761,7 @@ c     For accessing moments
       MOMQGF = 1.D0/375.D0*w(1)
 *
       RETURN
-      END FUNCTION MOMQGF
+      END
       REAL*8 FUNCTION MOMQQNS(a1,a2,a3,a4,a5)
 *     ---------------------------------------
 *     ------------------------------------------------------------------------
@@ -20811,7 +20811,7 @@ c     For accessing moments
       MOMQQNS = 1.0D0 + 1.D0/675.D0*w(1)
 *
       RETURN
-      END FUNCTION MOMQQNS
+      END
       REAL*8 FUNCTION AQG(z,nf,as,LL)
 *     -------------------------------
 *     ------------------------------------------------------------------------
@@ -20827,7 +20827,7 @@ c     For accessing moments
        AQG = as**3*0.0D0
 *
       RETURN
-      END FUNCTION AQG      
+      END      
       REAL*8 FUNCTION aQg3old(z)
 *     -----------------------
 *     ------------------------------------------------------------------------
@@ -20843,7 +20843,7 @@ c     For accessing moments
       aqg3old=0.0D0
 *
       RETURN
-      END FUNCTION AQG3OLD      
+      END      
 *     
       !include 'hplog5.f'
 !include 'daind.f'

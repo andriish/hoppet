@@ -164,7 +164,7 @@
       END DO
       DDILOG=-(S*(B0-H*B2)+A)
       RETURN
-      END FUNCTION DDILOG
+      END
 
 * FD: This defines the dilogarithm function needed in CLNP3A.
 *     Taken from cernroutines.

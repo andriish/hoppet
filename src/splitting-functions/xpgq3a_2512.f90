@@ -180,7 +180,7 @@ contains
        END IF
 !
        RETURN
-       END FUNCTION P3GQA_2512
+       END
 !
 ! =================================================================av==
      end module xpgq3a_2512

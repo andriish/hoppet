@@ -6,11 +6,11 @@
 // define nicer forms of standard f77 naming
 #define hoppetStart                    hoppetstart_
 #define hoppetStartExtended            hoppetstartextended_
-#define hoppetAssign                   hoppetAssign_c
+#define hoppetAssign                   hoppetassign_
 #define hoppetSetCoupling              hoppetsetcoupling_
-#define hoppetEvolve                   hoppetEvolve_c
+#define hoppetEvolve                   hoppetevolve_        
 #define hoppetPreEvolve                hoppetpreevolve_     
-#define hoppetCachedEvolve             hoppetCachedEvolve_c
+#define hoppetCachedEvolve             hoppetcachedevolve_
 #define hoppetAlphaS                   hoppetalphas_ 
 #define hoppetAlphaQED                 hoppetalphaqed_ 
 #define hoppetSetFFN                   hoppetsetffn_       

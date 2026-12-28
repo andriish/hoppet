@@ -130,6 +130,36 @@ contains
 end module streamlined_interface
 
 !======================================================================
+!! Holds the user's PDF subroutine for hoppetAssign, hoppetEvolve and
+!! hoppetCachedEvolve.
+!!
+!! When that subroutine comes from C/C++, nvfortran and AOCC flang crash
+!! if the dummy procedure is passed on through further procedures. So it
+!! is stored here and call_user_pdf is passed on instead.
+module hoppet_user_pdf
+  implicit none
+  private
+
+  abstract interface
+    subroutine pdf_interface(x,Q,res)
+      use types; implicit none
+      real(dp), intent(in)  :: x,Q
+      real(dp), intent(out) :: res(*)
+    end subroutine pdf_interface
+  end interface
+
+  procedure(pdf_interface), pointer, save, public :: user_pdf => null()
+  public :: call_user_pdf
+contains
+  subroutine call_user_pdf(x,Q,res)
+    use types
+    real(dp), intent(in)  :: x,Q
+    real(dp), intent(out) :: res(*)
+    call user_pdf(x,Q,res)
+  end subroutine call_user_pdf
+end module hoppet_user_pdf
+
+!======================================================================
 !! This routine should be called before hoppetStart if one wants
 !! to include QED evolution. Note that it affects expected upper
 !! bounds for all routines that set and access the PDFs
@@ -312,6 +342,7 @@ end subroutine hoppetDeleteAll
 !! our internal pdf table.
 subroutine hoppetAssign(pdf_subroutine)
   use streamlined_interface ! this module which provides access to the array of tables
+  use hoppet_user_pdf
   implicit none
   interface ! indicate what "interface" pdf_subroutine is expected to have
     !! It expects pdf_subroutine to set components -6:6 with plain QCD evolution,
@@ -333,7 +364,8 @@ subroutine hoppetAssign(pdf_subroutine)
 
   ! set up table(0) by copying the values returned by pdf_subroutine onto 
   ! the x-Q grid in table(0)
-  call FillPdfTable_LHAPDF(tables(0), pdf_subroutine)
+  user_pdf => pdf_subroutine
+  call FillPdfTable_LHAPDF(tables(0), call_user_pdf)
   ! indicate that table(0) has been set up
   setup_done(0)  = .true.
   ! indicate that table(1), table(2), etc... (which will contain the
@@ -397,6 +429,7 @@ end subroutine hoppetSetCoupling
 !! at scale Q0alphas
 subroutine hoppetEvolve(asQ0, Q0alphas, nloop,  muR_Q, pdf_subroutine, Q0pdf)
   use streamlined_interface ! this module which provides access to the array of tables
+  use hoppet_user_pdf
   use pdf_representation
   implicit none
   real(dp), intent(in) :: asQ0, Q0alphas, muR_Q, Q0pdf
@@ -423,7 +456,8 @@ subroutine hoppetEvolve(asQ0, Q0alphas, nloop,  muR_Q, pdf_subroutine, Q0pdf)
   endif
 
   !write(*,*)'***********HoppetEvolve, before InitPDF_LHAPDF'
-  call InitPDF_LHAPDF(grid, pdf0, pdf_subroutine, Q0pdf)
+  user_pdf => pdf_subroutine
+  call InitPDF_LHAPDF(grid, pdf0, call_user_pdf, Q0pdf)
 
   call hoppetSetCoupling(asQ0,Q0alphas,nloop)
 
@@ -488,6 +522,7 @@ end subroutine hoppetPreEvolve
 !! PreEvolve
 subroutine hoppetCachedEvolve(pdf_subroutine)
   use streamlined_interface
+  use hoppet_user_pdf
   implicit none
   interface ! indicate what "interface" pdf_subroutine is expected to have
      subroutine pdf_subroutine(x,Q,res)
@@ -503,7 +538,8 @@ subroutine hoppetCachedEvolve(pdf_subroutine)
 
   ! create our internal pdf object for the initial condition
   call AllocPDF(grid, pdf0)
-  call InitPDF_LHAPDF(grid, pdf0, pdf_subroutine, tables(0)%StartScale)
+  user_pdf => pdf_subroutine
+  call InitPDF_LHAPDF(grid, pdf0, call_user_pdf, tables(0)%StartScale)
 
   ! create the tabulation
   call EvolvePdfTable(tables(0), pdf0)
@@ -519,76 +555,6 @@ subroutine hoppetCachedEvolve(pdf_subroutine)
   call Delete(pdf0)
 end subroutine hoppetCachedEvolve
 
-
-!======================================================================
-!! Support for the C/C++ entry points that take a function pointer.
-!!
-!! A C function pointer cannot portably be received as a Fortran dummy
-!! procedure: nvfortran and AOCC flang crash when it is passed on to
-!! another procedure. So it is received as a c_funptr, stored here, and
-!! called through an ordinary Fortran module procedure.
-module hoppet_c_pdf_callback
-  use, intrinsic :: iso_c_binding
-  implicit none
-  private
-
-  abstract interface
-    subroutine c_pdf_interface(x, Q, res) bind(C)
-      use, intrinsic :: iso_c_binding
-      implicit none
-      real(c_double), intent(in)  :: x, Q
-      real(c_double), intent(out) :: res(*)
-    end subroutine c_pdf_interface
-  end interface
-
-  procedure(c_pdf_interface), pointer, save :: c_pdf_ptr => null()
-
-  public :: set_c_pdf, call_c_pdf
-contains
-  subroutine set_c_pdf(c_pdf)
-    type(c_funptr), intent(in) :: c_pdf
-    call c_f_procpointer(c_pdf, c_pdf_ptr)
-  end subroutine set_c_pdf
-
-  subroutine call_c_pdf(x, Q, res)
-    use types
-    real(dp), intent(in)  :: x, Q
-    real(dp), intent(out) :: res(*)
-    call c_pdf_ptr(x, Q, res)
-  end subroutine call_c_pdf
-end module hoppet_c_pdf_callback
-
-!! C/C++ version of hoppetAssign
-subroutine hoppetAssign_c(pdf_subroutine) bind(C,name="hoppetAssign_c")
-  use hoppet_c_pdf_callback
-  use, intrinsic :: iso_c_binding
-  implicit none
-  type(c_funptr), value :: pdf_subroutine
-  call set_c_pdf(pdf_subroutine)
-  call hoppetAssign(call_c_pdf)
-end subroutine hoppetAssign_c
-
-!! C/C++ version of hoppetEvolve
-subroutine hoppetEvolve_c(asQ0, Q0alphas, nloop, muR_Q, pdf_subroutine, Q0pdf) bind(C,name="hoppetEvolve_c")
-  use hoppet_c_pdf_callback
-  use, intrinsic :: iso_c_binding
-  implicit none
-  real(c_double), intent(in) :: asQ0, Q0alphas, muR_Q, Q0pdf
-  integer(c_int), intent(in) :: nloop
-  type(c_funptr), value      :: pdf_subroutine
-  call set_c_pdf(pdf_subroutine)
-  call hoppetEvolve(asQ0, Q0alphas, nloop, muR_Q, call_c_pdf, Q0pdf)
-end subroutine hoppetEvolve_c
-
-!! C/C++ version of hoppetCachedEvolve
-subroutine hoppetCachedEvolve_c(pdf_subroutine) bind(C,name="hoppetCachedEvolve_c")
-  use hoppet_c_pdf_callback
-  use, intrinsic :: iso_c_binding
-  implicit none
-  type(c_funptr), value :: pdf_subroutine
-  call set_c_pdf(pdf_subroutine)
-  call hoppetCachedEvolve(call_c_pdf)
-end subroutine hoppetCachedEvolve_c
 
 !======================================================================
 !! Return the strong coupling at scale Q

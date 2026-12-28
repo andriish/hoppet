@@ -36,6 +36,13 @@ contains
     ! explicit interface: with an implicit one, nvfortran and AOCC flang cannot
     ! resolve the generic ig_LinWeight
     procedure(ignd_func) :: fun
+    !interface 
+    !  function fun(x)
+    !    use types; implicit none
+    !    real(dp) :: x
+    !    real(dp) :: fun
+    !  end function fun
+    !end interface
     integer, intent(in) :: key, max
     integer, intent(out) :: kount
     real(dp), intent(out) :: est

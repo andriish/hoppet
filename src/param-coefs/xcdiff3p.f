@@ -50,7 +50,7 @@
        c2q3dfP = (C2Q30 + NF * C2Q31)* Y1
 *
        RETURN
-       END FUNCTION C2Q3DFP
+       END
 *
 * ..The `local' piece for F2, artificial but useful for maximal accuracy 
 *    of moments and convolutions
@@ -63,7 +63,7 @@
        c2q3dfPC = - 0.0008D0 + 0.0001D0* NF  
 *
        RETURN
-       END FUNCTION C2Q3DFPC
+       END
 *
 * ---------------------------------------------------------------------
 *
@@ -89,7 +89,7 @@
        cLq3dfP = (CLQ30 + NF * CLQ31) * Y1**2
 *
        RETURN
-       END FUNCTION CLQ3DFP
+       END
 *
 * ---------------------------------------------------------------------
 *
@@ -116,7 +116,7 @@
        c3q3dfP = (C3Q30 + NF * C3Q31)* Y1
 *
        RETURN
-       END FUNCTION C3Q3DFP
+       END
 *
 * ..The `local' piece for F3 - present for the same reason as for F2
 *
@@ -128,7 +128,7 @@
        c3q3dfPC = - 0.0029D0 + 0.00006D0* NF
 *
        RETURN
-       END FUNCTION C3Q3DFPC
+       END
 
 * ..For Y values close to 1, use the series expansion close 
 *   to Y1=0 instead of full value, for numerical convergence

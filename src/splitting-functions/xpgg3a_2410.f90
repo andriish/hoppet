@@ -185,7 +185,7 @@ contains
        END IF
 !
        RETURN
-       END FUNCTION P3GGA_2410
+       END
 !
 ! ---------------------------------------------------------------------
 !
@@ -205,7 +205,7 @@ contains
        P3GGB_2410  = A4gluon/(1.D0-Y)
 !
        RETURN
-       END FUNCTION P3GGB_2410
+       END
 !
 ! ---------------------------------------------------------------------
 !
@@ -234,7 +234,7 @@ contains
        P3GGC_2410 = DLOG (1.D0-Y)* A4gluon + B4gluon
 !
        RETURN
-       END FUNCTION P3GGC_2410
+       END
 !
 ! =================================================================av==
 end module xpgg3a_2410
