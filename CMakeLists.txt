@@ -88,8 +88,7 @@ set(HOPPET_USE_PYTHON_SITEARCH OFF CACHE BOOL "Force the usage of ${Python_SITEA
 set(HOPPET_CUSTOM_PYTHON_INSTALL "" CACHE STRING "Specify a custom python install path, can be absolute or relative to lib.")
 
 if (HOPPET_ENABLE_DEBUG)
-  # (LFortran rejects -g unless it was itself built with stack trace support)
-  add_compile_options("$<$<NOT:$<COMPILE_LANG_AND_ID:Fortran,LFortran>>:-g>")
+  add_compile_options("-g")
 endif()
 
 
@@ -121,10 +120,6 @@ if (CMAKE_SIZEOF_VOID_P EQUAL 4 AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(i.86|x86|x
   add_compile_options("$<$<COMPILE_LANG_AND_ID:C,GNU>:-msse2;-mfpmath=sse>")
   add_compile_options("$<$<COMPILE_LANG_AND_ID:CXX,GNU>:-msse2;-mfpmath=sse>")
 endif()
-
-# LFortran: implicit typing/interfaces and reallocation on assignment are off by default,
-# and fixed form has to be requested
-add_compile_options("$<$<COMPILE_LANG_AND_ID:Fortran,LFortran>:--implicit-typing;--implicit-interface;--fixed-form-infer;--realloc-lhs-arrays>")
 
 # Intel
 add_compile_options("$<$<COMPILE_LANG_AND_ID:Fortran,Intel>:-diag-disable 8291;-diag-disable 10448;-diag-disable 8889;-diag-disable 6717;-diag-disable 8291;-diag-disable 7712;-diag-disable 5194>")
